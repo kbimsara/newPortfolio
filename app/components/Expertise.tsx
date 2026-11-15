@@ -29,7 +29,7 @@ export default function Expertise() {
               Automated Cloud &amp; Container Operations
             </h3>
             <p className="text-[15px] leading-[1.625rem] text-on-surface-variant mb-6">
-              Containerizing applications with Docker, managing Kubernetes workloads on GCP, provisioning GCP and AWS environments with Terraform, and automating delivery with GitHub Actions, Jenkins, and Bash.
+              Architecting production cloud infrastructure across Google Cloud Platform (GCP) and AWS. Provisioning repeatable Infrastructure as Code (IaC) with Terraform, managing Kubernetes clusters and Docker containers, and automating release cycles with GitHub Actions and Jenkins.
             </p>
 
             {/* Technical Invariant Chips */}
@@ -81,7 +81,7 @@ export default function Expertise() {
               Scalable Web, Mobile &amp; API Systems
             </h3>
             <p className="text-[15px] leading-[1.625rem] text-on-surface-variant mb-6">
-              Building full-stack web and mobile applications in TypeScript, JavaScript, Python, and PHP - pairing Next.js and React interfaces with Node.js, FastAPI, Laravel, Django, and SQL/NoSQL persistence.
+              Engineering high-performance full-stack web and mobile systems with Next.js, React, and TypeScript. Designing robust backend APIs in Node.js, Python FastAPI, Laravel, and Django with PostgreSQL, MongoDB, and RabbitMQ microservices.
             </p>
 
             {/* Technical Invariant Chips */}

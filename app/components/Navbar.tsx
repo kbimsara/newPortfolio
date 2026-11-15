@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import ThemeToggle from './ThemeToggle';
 
 const links = [
@@ -33,7 +33,7 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
-  const copyEmail = async () => {
+  const copyEmail = useCallback(async () => {
     try {
       await navigator.clipboard.writeText('kavidubim2gamaethige@gmail.com');
       setCopied(true);
@@ -41,10 +41,10 @@ export default function Navbar() {
     } catch {
       // ignore clipboard restrictions
     }
-  };
+  }, []);
 
   return (
-    <header className="w-full bg-surface/95 backdrop-blur-sm border-b border-surface-container-highest sticky top-0 z-50">
+    <header className="w-full bg-surface/95 backdrop-blur-sm border-b border-surface-container-highest sticky top-0 z-50 will-change-transform">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 md:px-16 h-16 flex justify-between items-center">
         {/* Brand Logo / Identity */}
         <a
@@ -115,6 +115,7 @@ export default function Navbar() {
             className="lg:hidden p-2 text-primary hover:text-secondary transition-colors"
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
+            aria-controls="mobile-nav-drawer"
           >
             <div className="space-y-1.5">
               <span className={`block w-5 h-0.5 bg-current transition-all duration-200 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />
@@ -127,7 +128,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {menuOpen && (
-        <div className="lg:hidden bg-surface-container-low border-t border-surface-container-highest px-4 py-4 space-y-1">
+        <div id="mobile-nav-drawer" className="lg:hidden bg-surface-container-low border-t border-surface-container-highest px-4 py-4 space-y-1">
           {links.map(({ label, href }) => (
             <a
               key={href}

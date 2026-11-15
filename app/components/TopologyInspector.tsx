@@ -131,7 +131,7 @@ export default function TopologyInspector() {
       </p>
 
       {/* Interactive Node Map */}
-      <div className="space-y-2 font-mono my-1">
+      <div className="space-y-2 font-mono my-1" role="tablist" aria-label="Stack topology layers">
         {NODES.map((node, idx) => {
           const isActive = node.key === selected;
           return (
@@ -139,6 +139,9 @@ export default function TopologyInspector() {
               <button
                 type="button"
                 onClick={() => setSelected(node.key)}
+                role="tab"
+                aria-selected={isActive}
+                aria-controls="topology-panel"
                 className={`w-full p-2.5 text-left flex items-center justify-between transition-all rounded border cursor-pointer ${
                   isActive
                     ? 'bg-surface-bright border-secondary'
@@ -168,7 +171,7 @@ export default function TopologyInspector() {
       </div>
 
       {/* Dynamic Layer Console */}
-      <div className="bg-surface p-3.5 border border-surface-container-highest rounded font-mono">
+      <div id="topology-panel" role="tabpanel" className="bg-surface p-3.5 border border-surface-container-highest rounded font-mono">
         <div className="flex items-center justify-between text-[11px] tracking-[0.06em] border-b border-surface-container-highest pb-2 mb-2.5 gap-2">
           <span className="text-outline uppercase truncate">{current.consoleTitle}</span>
           <span className="text-emerald-700 font-semibold whitespace-nowrap">{current.status}</span>

@@ -36,7 +36,7 @@ export default function SpaceStation() {
         <Canvas
           camera={{ position: [0, 2, 10], fov: 45 }}
           style={{ width: '100%', height: '100%' }}
-          dpr={[1, 1.5]}
+          dpr={[1, 1.25]}
           gl={{ antialias: false, powerPreference: 'high-performance' }}
           performance={{ min: 0.5 }}
         >
@@ -46,7 +46,7 @@ export default function SpaceStation() {
           <pointLight position={[0, 5, 0]} intensity={0.5} color="#00ccff" />
           <Model />
           <Environment preset="night" />
-          <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
+          <Stars radius={100} depth={50} count={2000} factor={4} saturation={0} fade speed={1} />
           <OrbitControls
             enableZoom={false}
             enablePan={false}

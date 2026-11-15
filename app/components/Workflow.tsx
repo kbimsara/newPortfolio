@@ -113,7 +113,7 @@ export default function Workflow() {
         </div>
 
         {/* 6 Responsive Stage Buttons */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" role="tablist" aria-label="Pipeline stages">
           {STAGES.map((stage) => {
             const isActive = stage.id === activeId;
             return (
@@ -121,6 +121,9 @@ export default function Workflow() {
                 key={stage.id}
                 type="button"
                 onClick={() => setActiveId(stage.id)}
+                role="tab"
+                aria-selected={isActive}
+                aria-controls="pipeline-panel"
                 className={`p-3 border text-left rounded transition-all cursor-pointer ${
                   isActive
                     ? 'bg-primary text-surface border-primary'
@@ -154,7 +157,7 @@ export default function Workflow() {
         </div>
 
         {/* Execution Log Panel */}
-        <div className="mt-5 bg-surface border border-surface-container-highest rounded p-4 font-mono text-xs">
+        <div id="pipeline-panel" role="tabpanel" className="mt-5 bg-surface border border-surface-container-highest rounded p-4 font-mono text-xs">
           <div className="flex flex-wrap items-center justify-between border-b border-surface-container-highest pb-2 mb-3 text-[11px] gap-2">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-600" />

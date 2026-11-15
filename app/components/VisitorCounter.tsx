@@ -16,9 +16,17 @@ export default function VisitorCounter() {
     const counted = sessionStorage.getItem('kb_visited');
 
     const fetchCount = async () => {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+
       try {
         const method = counted ? 'GET' : 'POST';
-        const res = await fetch('/api/visitors', { method, cache: 'no-store' });
+        const res = await fetch('/api/visitors', {
+          method,
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
         if (!res.ok) throw new Error('failed');
         const data = await res.json();
 

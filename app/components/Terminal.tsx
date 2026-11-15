@@ -167,7 +167,7 @@ export default function Terminal() {
   };
 
   return (
-    <section className="space-y-6 border-b border-surface-container-highest pb-12" id="terminal">
+    <section className="space-y-6 border-b border-surface-container-highest pb-12" id="terminal" role="region" aria-label="Interactive Terminal">
       <div className="flex flex-col md:flex-row md:items-end justify-between pb-2 gap-4">
         <div>
           <span className="text-[11px] font-mono tracking-[0.06em] text-secondary block uppercase">
@@ -212,6 +212,8 @@ export default function Terminal() {
         {/* Output */}
         <div
           ref={scrollRef}
+          role="log"
+          aria-live="polite"
           className="p-5 h-72 overflow-y-auto font-mono text-[13px] leading-relaxed cursor-text"
         >
           {lines.map((line, i) => (

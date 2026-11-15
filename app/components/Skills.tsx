@@ -21,7 +21,7 @@ const STACK_GROUPS: StackGroup[] = [
     category: 'infra',
     groupLabel: 'INFRASTRUCTURE & CLOUD',
     title: 'DevOps & Cloud Platforms',
-    description: 'Containerization, Kubernetes orchestration on GCP, and Terraform IaC on GCP & AWS.',
+    description: 'Production containerization with Docker, Kubernetes cluster orchestration on GCP, and declarative Terraform IaC on GCP & AWS.',
     skills: ['Docker', 'Kubernetes', 'Terraform', 'GCP', 'AWS'],
   },
   {
@@ -30,7 +30,7 @@ const STACK_GROUPS: StackGroup[] = [
     category: 'infra',
     groupLabel: 'DELIVERY AUTOMATION',
     title: 'CI / CD Pipelines',
-    description: 'Automated testing, container builds, and cloud deployment workflows.',
+    description: 'Continuous integration and continuous deployment pipelines with GitHub Actions and Jenkins for automated testing and releases.',
     skills: ['GitHub Actions', 'Jenkins'],
   },
   {
@@ -39,7 +39,7 @@ const STACK_GROUPS: StackGroup[] = [
     category: 'infra',
     groupLabel: 'OBSERVABILITY',
     title: 'Monitoring & Metrics',
-    description: 'System health dashboards, metric collection, and uptime visibility.',
+    description: 'Real-time infrastructure observability, Prometheus metrics scraping, and customized Grafana operational dashboards.',
     skills: ['Grafana', 'Prometheus'],
   },
   {
@@ -48,7 +48,7 @@ const STACK_GROUPS: StackGroup[] = [
     category: 'languages',
     groupLabel: 'CORE LANGUAGES',
     title: 'Programming Languages',
-    description: 'Type-safe web development, backend scripting, systems programming, and mobile apps.',
+    description: 'Type-safe full-stack software development, automated shell scripting, systems programming, and cross-platform apps.',
     skills: ['JavaScript', 'TypeScript', 'Python', 'PHP', 'Java', 'Dart', 'C'],
   },
   {
@@ -57,7 +57,7 @@ const STACK_GROUPS: StackGroup[] = [
     category: 'app',
     groupLabel: 'CLIENT INTERFACES',
     title: 'Frontend & Mobile',
-    description: 'SSR web apps, interactive 3D scenes, cross-platform mobile apps, and utility CSS.',
+    description: 'Server-rendered web applications with Next.js & React, mobile development with Flutter, 3D graphics in Three.js, and Tailwind CSS.',
     skills: ['React.js', 'Next.js', 'React Native', 'Flutter', 'Three.js', 'Tailwind CSS', 'Bootstrap'],
   },
   {
@@ -66,7 +66,7 @@ const STACK_GROUPS: StackGroup[] = [
     category: 'app',
     groupLabel: 'SERVER & APIS',
     title: 'Backend Frameworks',
-    description: 'REST APIs, full-stack MVC backends, and Python/Node.js service layers.',
+    description: 'High-throughput REST APIs and microservices built with Node.js Express, Python FastAPI, Laravel, and Django.',
     skills: ['Node.js', 'Express.js', 'Laravel', 'Django'],
   },
   {
@@ -75,7 +75,7 @@ const STACK_GROUPS: StackGroup[] = [
     category: 'data',
     groupLabel: 'STATE & PERSISTENCE',
     title: 'Databases',
-    description: 'Relational schema design and document storage for web and cloud apps.',
+    description: 'Optimized relational schema design and document storage across PostgreSQL, MongoDB, MySQL, and SQLite.',
     skills: ['MySQL', 'MongoDB', 'PostgreSQL', 'SQLite'],
   },
   {
@@ -84,7 +84,7 @@ const STACK_GROUPS: StackGroup[] = [
     category: 'data',
     groupLabel: 'WORKFLOW & HARDWARE',
     title: 'Developer Tools',
-    description: 'Version control, API verification, cloud BaaS, and embedded prototyping.',
+    description: 'Git version control, Postman API testing, Firebase backend services, and IoT hardware prototyping with Arduino.',
     skills: ['Git', 'Postman', 'Firebase', 'Arduino'],
   },
 ];
@@ -116,7 +116,7 @@ export default function Skills() {
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex flex-wrap gap-2 font-mono text-[11px] tracking-[0.06em]">
+        <div className="flex flex-wrap gap-2 font-mono text-[11px] tracking-[0.06em]" role="tablist" aria-label="Skill categories">
           {FILTERS.map((f) => {
             const isActive = filter === f.key;
             return (
@@ -124,6 +124,8 @@ export default function Skills() {
                 key={f.key}
                 type="button"
                 onClick={() => setFilter(f.key)}
+                role="tab"
+                aria-selected={isActive}
                 className={`px-3 py-1 rounded transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-primary text-surface'

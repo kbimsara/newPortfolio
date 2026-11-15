@@ -27,7 +27,7 @@ const projects: Project[] = [
     year: '2026',
     type: 'FULL-STACK',
     description:
-      'A full-stack Next.js web application that aggregates job listings from LinkedIn and other top job boards. Features an automated backend service deployed on Oracle Cloud that continuously scrapes and refreshes data every 15 minutes, with a modern frontend hosted on Vercel.',
+      'Full-stack Next.js web application that aggregates live job listings from LinkedIn and top job boards. Features an automated background worker deployed on Oracle Cloud that continuously scrapes and refreshes data every 15 minutes, with a modern frontend hosted on Vercel and persistent storage in MongoDB.',
     tech: ['Next.js', 'React', 'Tailwind CSS', 'Vercel', 'Oracle Cloud', 'Web Scraping', 'MongoDB'],
     featured: true,
     github: `${GH}/JobScrapper`,
@@ -54,7 +54,7 @@ datastore: MongoDB`,
     year: '2025',
     type: 'ML / AI PROJECT',
     description:
-      'AI-powered web app that recommends Sri Lankan universities and courses based on A/L Z-scores, academic stream, and district. Uses LightGBM for personalised rankings with real-time searchable dropdowns.',
+      'Machine learning web app that recommends Sri Lankan state university courses based on G.C.E. A/L Z-scores, academic stream, and district. Utilizes LightGBM regression and scikit-learn models served through a Python FastAPI backend with real-time searchable filters in Next.js.',
     tech: ['Next.js', 'FastAPI', 'Python', 'LightGBM', 'scikit-learn', 'Tailwind'],
     featured: true,
     github: `${GH}/Z-ScoreUniFinder`,
@@ -79,7 +79,7 @@ inference_api:
     year: '2026',
     type: 'DEVOPS PROJECT',
     description:
-      'Full-stack Todo app deployed on GCP using modern DevOps practices. Infrastructure provisioned with Terraform, app containerised with Docker, and deployments fully automated via GitHub Actions CI/CD pipelines.',
+      'Production-grade cloud infrastructure on Google Cloud Platform (GCP) provisioned with Terraform Infrastructure as Code (IaC). Application runtime containerized with Docker and deployments fully automated via GitHub Actions CI/CD pipelines.',
     tech: ['Terraform', 'GCP', 'Docker', 'GitHub Actions', 'Next.js', 'MongoDB'],
     featured: true,
     github: `${GH}/todo_infrastructure`,

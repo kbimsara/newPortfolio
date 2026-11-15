@@ -5,25 +5,25 @@ const axioms = [
     num: '01',
     title: 'Declarative Infrastructure',
     description:
-      'Provisioning GCP and AWS resources through Terraform IaC so environments remain repeatable, auditable, and free of manual console drift.',
+      'Provisioning Google Cloud Platform (GCP) and Amazon Web Services (AWS) resources via Terraform IaC so cloud environments remain repeatable, auditable, and free of manual console drift.',
   },
   {
     num: '02',
     title: 'Continuous Observability',
     description:
-      'Pairing deployments with Prometheus metrics and Grafana dashboards so cluster health, latency, and resource usage stay visible in real time.',
+      'Pairing Kubernetes workloads with Prometheus metric exporters and Grafana dashboards so cluster health, latency budgets, and resource saturation stay visible in real time.',
   },
   {
     num: '03',
-    title: 'Automated Delivery',
+    title: 'Automated CI/CD Delivery',
     description:
-      'Packaging services in Docker and automating build, test, and deployment pipelines through GitHub Actions, Jenkins, and Bash scripting.',
+      'Packaging microservices with multi-stage Docker builds and automating build, test, and release pipelines through GitHub Actions, Jenkins, and shell automation.',
   },
   {
     num: '04',
-    title: 'Full-Stack Ownership',
+    title: 'Full-Stack Software Ownership',
     description:
-      'Bridging software engineering and DevOps - connecting clean Next.js, Node.js, and FastAPI codebases directly with reliable cloud runtimes.',
+      'Bridging software engineering and DevOps - connecting clean Next.js, React, Node.js, and Python FastAPI codebases directly to highly reliable cloud runtimes.',
   },
 ];
 
@@ -45,7 +45,7 @@ export default function About() {
       </div>
 
       <p className="text-[15px] leading-[1.625rem] text-on-surface-variant max-w-3xl mb-8">
-        I&apos;m a Software Engineering undergraduate at <strong className="text-primary font-medium">SLTC Research University</strong> and currently work as an <strong className="text-secondary font-medium">Associate DevOps Engineer</strong> at Behaviol Pty Ltd, where I containerize applications, provision GCP infrastructure with Terraform, and automate CI/CD pipelines. Based in Kalutara, Sri Lanka - open to remote opportunities worldwide.
+        I am an <strong className="text-secondary font-medium">Associate DevOps Engineer</strong> at Behaviol Pty Ltd and a Software Engineering undergraduate at <strong className="text-primary font-medium">SLTC Research University</strong>. My engineering focus centers on automating cloud infrastructure across <strong className="text-primary font-medium">Google Cloud (GCP)</strong> and <strong className="text-primary font-medium">AWS</strong> using <strong className="text-primary font-medium">Terraform IaC</strong>, managing containerized workloads on <strong className="text-primary font-medium">Kubernetes</strong> and <strong className="text-primary font-medium">Docker</strong>, orchestrating robust CI/CD delivery pipelines, and developing scalable full-stack web applications with <strong className="text-primary font-medium">Next.js</strong>, <strong className="text-primary font-medium">TypeScript</strong>, and <strong className="text-primary font-medium">Python</strong>. Based in Kalutara, Sri Lanka - available for remote engineering opportunities worldwide.
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -57,7 +57,7 @@ export default function About() {
             <div className="text-[3.5rem] text-outline-variant font-light leading-none mb-2">
               {item.num}
             </div>
-            <h4 className="font-medium text-primary mb-2 text-base">{item.title}</h4>
+            <h3 className="font-medium text-primary mb-2 text-base">{item.title}</h3>
             <p className="text-on-surface-variant text-xs leading-relaxed">
               {item.description}
             </p>

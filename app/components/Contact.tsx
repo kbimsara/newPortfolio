@@ -58,7 +58,7 @@ export default function Contact() {
           </div>
 
           <p className="text-[15px] leading-[1.625rem] text-on-surface-variant">
-            Available for full-time Software Engineering &amp; DevOps roles, internships, cloud infrastructure collaborations, and full-stack product builds.
+            Available for full-time Software Engineer &amp; DevOps Engineer roles, cloud infrastructure contracts (GCP / AWS / Kubernetes), CI/CD pipeline automation, and scalable full-stack product development.
           </p>
 
           {/* Direct Contact Card */}
@@ -146,6 +146,7 @@ export default function Contact() {
                   name="name"
                   required
                   type="text"
+                  autoComplete="name"
                   placeholder="Your name"
                   className="w-full bg-surface border border-surface-container-highest focus:border-secondary focus:ring-0 text-primary font-mono text-xs px-3.5 py-2.5 rounded transition-colors placeholder:text-outline outline-none"
                 />
@@ -162,6 +163,7 @@ export default function Contact() {
                   name="email"
                   required
                   type="email"
+                  autoComplete="email"
                   placeholder="you@company.com"
                   className="w-full bg-surface border border-surface-container-highest focus:border-secondary focus:ring-0 text-primary font-mono text-xs px-3.5 py-2.5 rounded transition-colors placeholder:text-outline outline-none"
                 />
@@ -230,13 +232,13 @@ export default function Contact() {
           </form>
 
           {status === 'success' && (
-            <div className="mt-4 p-3 bg-surface border border-emerald-600 font-mono text-xs text-emerald-800 dark:text-emerald-400 rounded">
+            <div aria-live="polite" className="mt-4 p-3 bg-surface border border-emerald-600 font-mono text-xs text-emerald-800 dark:text-emerald-400 rounded">
               ✓ MESSAGE TRANSMITTED: Stored in portfolio inbox. I&apos;ll get back to you soon.
             </div>
           )}
 
           {status === 'error' && (
-            <div className="mt-4 p-3 bg-surface border border-error font-mono text-xs text-error rounded">
+            <div aria-live="polite" className="mt-4 p-3 bg-surface border border-error font-mono text-xs text-error rounded">
               ✕ TRANSMISSION FAILED: Unable to reach the message service right now. You can reach me directly at kavidubim2gamaethige@gmail.com.
             </div>
           )}

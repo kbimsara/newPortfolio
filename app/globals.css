@@ -188,6 +188,17 @@ body {
   background: var(--color-scrollbar-thumb);
 }
 
+/* Content visibility for below-the-fold sections — improves initial render */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}
+
+/* GPU compositing hint for sticky/fixed elements with backdrop-blur */
+.will-change-transform {
+  will-change: transform;
+}
+
 @keyframes blink {
   0%, 50% { opacity: 1; }
   51%, 100% { opacity: 0; }

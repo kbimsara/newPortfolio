@@ -34,7 +34,7 @@ export default function Home() {
       <Navbar />
 
       {/* Main Content Canvas */}
-      <main className="max-w-[1280px] mx-auto px-4 sm:px-6 md:px-16 py-8 md:py-12 flex flex-col gap-16">
+      <main className="max-w-[1280px] mx-auto px-4 sm:px-6 md:px-16 py-8 md:py-12 flex flex-col gap-16" aria-label="Main content">
         {/* ================================================================= */}
         {/* HERO SECTION: Editorial Presentation & Interactive Stack Topology */}
         {/* ================================================================= */}
@@ -63,7 +63,7 @@ export default function Home() {
               </h1>
 
               <p className="text-[17px] md:text-[1.125rem] leading-[1.875rem] tracking-[-0.005em] text-on-surface-variant max-w-2xl">
-                Software Engineering undergraduate at SLTC Research University and Associate DevOps Engineer at Behaviol Pty Ltd - building full-stack web applications, provisioning GCP &amp; AWS infrastructure with Terraform, and automating CI/CD pipelines.
+                Associate DevOps Engineer at Behaviol Pty Ltd and Software Engineering undergraduate at SLTC Research University. Specializing in cloud infrastructure automation, Kubernetes container orchestration, declarative Terraform (IaC) on GCP &amp; AWS, automated CI/CD pipelines, and modern full-stack web applications with Next.js and TypeScript.
               </p>
 
               {/* Identity & Technical Spec Card */}
@@ -178,15 +178,34 @@ export default function Home() {
           </div>
         </section>
 
-        <Workflow />
-        <Expertise />
-        <Skills />
-        <Projects />
-        <About />
-        <Experience />
-        <Education />
-        <Terminal />
-        <Contact />
+        {/* Below-fold sections with content-visibility optimization */}
+        <div className="cv-auto">
+          <Workflow />
+        </div>
+        <div className="cv-auto">
+          <Expertise />
+        </div>
+        <div className="cv-auto">
+          <Skills />
+        </div>
+        <div className="cv-auto">
+          <Projects />
+        </div>
+        <div className="cv-auto">
+          <About />
+        </div>
+        <div className="cv-auto">
+          <Experience />
+        </div>
+        <div className="cv-auto">
+          <Education />
+        </div>
+        <div className="cv-auto">
+          <Terminal />
+        </div>
+        <div className="cv-auto">
+          <Contact />
+        </div>
       </main>
 
       {/* Footer */}
@@ -205,7 +224,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 font-mono text-xs">
+          <nav aria-label="Footer navigation" className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 font-mono text-xs">
             <a
               className="text-primary hover:text-secondary transition-colors duration-150"
               href="#overview"
@@ -238,7 +257,7 @@ export default function Home() {
             >
               Resume CV
             </a>
-          </div>
+          </nav>
 
           <div className="pt-4 border-t border-surface-container flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 font-mono text-xs text-on-surface-variant">
             <div>
