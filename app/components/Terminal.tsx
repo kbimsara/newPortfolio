@@ -67,7 +67,7 @@ const COMMANDS: Record<string, () => string[]> = {
     '  SLT Moratuwa',
   ],
   contact: () => [
-    '<span class="text-[#aecae2]">Email   :</span> kavidubim2gamaethige@gmail.com',
+    '<span class="text-[#aecae2]">Email   :</span> info.kbimsara@gmail.com',
     '<span class="text-[#aecae2]">GitHub  :</span> github.com/kbimsara',
     '<span class="text-[#aecae2]">LinkedIn:</span> linkedin.com/in/kavidu-bimsara',
   ],

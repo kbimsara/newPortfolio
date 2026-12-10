@@ -1,5 +1,6 @@
 import Navbar from './components/Navbar';
 import SpaceStationWrapper from './components/SpaceStationWrapper';
+import GitHubContributions from './components/GitHubContributions';
 import Projects from './components/Projects';
 import Skills from './components/Skills';
 import Experience from './components/Experience';
@@ -24,39 +25,34 @@ export default function Home() {
           aria-label="Main content"
         >
           {/* ── Hero ──────────────────────────────────────────────────────── */}
-          <section className="min-h-[calc(100vh-4rem)] py-12 md:py-20 flex items-center">
-            <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7 glass-card rounded-3xl p-7 sm:p-10 md:p-12 flex flex-col gap-6">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-ink-soft">
-                  <span className="inline-flex items-center gap-1.5 text-status-ok">
-                    <span className="w-1.5 h-1.5 rounded-full bg-status-ok" aria-hidden="true" />
-                    Open to remote roles
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>Kalutara, Sri Lanka</span>
-                </div>
-
-                <h1 className="font-serif text-[2.6rem] sm:text-[3.4rem] lg:text-[4rem] leading-[1.05] tracking-[-0.02em] text-ink">
-                  Building{' '}
-                  <span className="italic text-accent">reliable cloud</span>{' '}
-                  systems and the software that runs on them.
+          <section className="pt-12 md:pt-20 pb-8 md:pb-10">
+            <div className="w-full glass-card rounded-3xl p-7 sm:p-10 md:p-12 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+              <div className="max-w-2xl space-y-4">
+                <h1 className="font-serif text-[2.6rem] sm:text-[3.5rem] lg:text-[4.1rem] leading-[1.04] tracking-[-0.02em] text-ink">
+                  I build the <span className="italic text-accent">cloud</span> and the software
+                  that lives on it.
                 </h1>
 
-                <p className="text-[16px] sm:text-[17px] leading-relaxed text-ink-muted max-w-xl">
-                  Hi, I&apos;m <span className="text-ink font-medium">Kavindu Bimsara</span>, an
-                  Associate DevOps Engineer at Behaviol Pty Ltd and a Software Engineering
-                  undergraduate at SLTC. I work across Kubernetes, Terraform, GCP, AWS, and
-                  full-stack Next.js and TypeScript applications.
+                <p className="text-[15px] sm:text-[16px] leading-relaxed text-ink-muted max-w-xl">
+                  From writing full-stack applications to provisioning the Kubernetes clusters,
+                  Terraform modules, and CI/CD pipelines behind them.
                 </p>
+              </div>
 
-                {/* Primary Actions */}
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-4 flex-shrink-0">
+                <div className="flex flex-wrap items-center gap-3">
                   <a
                     href="#work"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink text-paper hover:bg-accent hover:text-white transition-colors text-sm font-medium"
+                    className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-ink text-paper hover:bg-accent hover:text-white transition-colors text-sm font-medium"
                   >
-                    <span>View selected work</span>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                    <span>Explore work</span>
+                    <svg
+                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      strokeWidth={1.8}
+                    >
                       <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                     </svg>
                   </a>
@@ -64,44 +60,37 @@ export default function Home() {
                     href="/Kavindu%20Bimsara%20CV%20-%20DevOps%20%20acc.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-rule-strong bg-paper/40 hover:border-ink text-ink transition-colors text-sm font-medium"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-rule-strong bg-paper/35 hover:border-ink text-ink transition-colors text-sm font-medium"
                   >
-                    <span>Download CV</span>
+                    <span>Resume CV</span>
                   </a>
                 </div>
 
-                {/* Quiet Socials & Visit Count */}
-                <div className="pt-4 mt-1 border-t border-rule flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-5 text-xs font-medium text-ink-muted">
-                    <a
-                      href="https://github.com/kbimsara"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-ink transition-colors"
-                    >
-                      GitHub ↗
-                    </a>
-                    <a
-                      href="https://linkedin.com/in/kavidu-bimsara"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-ink transition-colors"
-                    >
-                      LinkedIn ↗
-                    </a>
-                    <a
-                      href="mailto:kavidubim2gamaethige@gmail.com"
-                      className="hover:text-ink transition-colors"
-                    >
-                      Email
-                    </a>
-                  </div>
-
+                <div className="flex items-center gap-4 text-xs text-ink-muted">
+                  <a
+                    href="https://github.com/kbimsara"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-ink transition-colors"
+                  >
+                    GitHub ↗
+                  </a>
+                  <a
+                    href="https://linkedin.com/in/kavidu-bimsara"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-ink transition-colors"
+                  >
+                    LinkedIn ↗
+                  </a>
                   <VisitorCounter />
                 </div>
               </div>
             </div>
           </section>
+
+          {/* ── Live GitHub Contributions ─────────────────────────────────── */}
+          <GitHubContributions />
 
           {/* ── Portfolio Sections ────────────────────────────────────────── */}
           <div className="cv-auto">

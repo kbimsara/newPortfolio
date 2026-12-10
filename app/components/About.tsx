@@ -12,28 +12,28 @@ const FACTS = [
 export default function About() {
   return (
     <section id="about" className="py-16 md:py-24">
-      <div className="glass-card rounded-3xl p-6 sm:p-8 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <div className="glass-card rounded-3xl p-6 sm:p-8 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         {/* Portrait Column */}
-        <div className="lg:col-span-5">
-          <div className="relative max-w-sm mx-auto lg:max-w-none">
-            <div className="aspect-[4/5] w-full overflow-hidden rounded-2xl border border-rule bg-paper-subtle relative">
+        <div className="lg:col-span-3 flex flex-col items-start lg:items-center">
+          <div className="w-40 sm:w-48">
+            <div className="aspect-square w-full overflow-hidden rounded-2xl border border-rule bg-paper-subtle relative">
               <Image
                 src="/b&w.png"
                 alt="Kavindu Bimsara"
                 fill
-                sizes="(max-width: 1024px) 100vw, 420px"
+                sizes="192px"
                 className="object-cover object-top grayscale contrast-[1.04]"
               />
             </div>
-            <p className="mt-3 font-mono text-[11px] text-ink-soft flex items-center justify-between">
+            <p className="mt-2.5 font-mono text-[11px] text-ink-soft flex items-center justify-between">
               <span>Kavindu Bimsara</span>
-              <span>Kalutara, LK</span>
+              <span>LK</span>
             </p>
           </div>
         </div>
 
         {/* Story Column */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-9 space-y-6">
           <div>
             <p className="font-mono text-xs text-accent tracking-wide uppercase mb-2">
               About

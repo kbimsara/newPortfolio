@@ -10,7 +10,7 @@ export default function Contact() {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('kavidubim2gamaethige@gmail.com');
+      await navigator.clipboard.writeText('info.kbimsara@gmail.com');
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -69,10 +69,10 @@ export default function Contact() {
             </span>
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <a
-                href="mailto:kavidubim2gamaethige@gmail.com"
+                href="mailto:info.kbimsara@gmail.com"
                 className="text-sm font-medium text-ink hover:text-accent transition-colors break-all"
               >
-                kavidubim2gamaethige@gmail.com
+                info.kbimsara@gmail.com
               </a>
               <button
                 type="button"
@@ -224,10 +224,10 @@ export default function Contact() {
             >
               Couldn&apos;t send right now. Please email me directly at{' '}
               <a
-                href="mailto:kavidubim2gamaethige@gmail.com"
+                href="mailto:info.kbimsara@gmail.com"
                 className="underline font-medium"
               >
-                kavidubim2gamaethige@gmail.com
+                info.kbimsara@gmail.com
               </a>
               .
             </div>

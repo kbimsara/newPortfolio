@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useSyncExternalStore } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useGLTF, Environment, Center } from '@react-three/drei';
+import { useGLTF, Environment, Center, Stars, Sparkles, Line } from '@react-three/drei';
 import * as THREE from 'three';
 
 // ── Theme Subscription ──────────────────────────────────────────────────────
@@ -26,6 +26,148 @@ function getIsDark(): boolean {
 
 function getServerIsDark(): boolean {
   return true;
+}
+
+// ── Distant Constellation Patterns ──────────────────────────────────────────
+
+interface ConstellationDef {
+  id: string;
+  position: [number, number, number];
+  rotation: [number, number, number];
+  scale: number;
+  stars: [number, number, number][];
+  edges: [number, number][];
+}
+
+const CONSTELLATIONS: ConstellationDef[] = [
+  {
+    // Cassiopeia (W shape) - far upper right
+    id: 'cassiopeia',
+    position: [22, 14, -52],
+    rotation: [0.08, -0.25, 0.12],
+    scale: 1.5,
+    stars: [
+      [-4.2, 1.1, 0],
+      [-2.1, -0.9, 0.2],
+      [0.0, 0.4, -0.1],
+      [2.2, -1.2, 0.15],
+      [4.3, 0.9, -0.1],
+    ],
+    edges: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+    ],
+  },
+  {
+    // Orion-inspired hourglass - far upper left
+    id: 'orion',
+    position: [-26, 11, -58],
+    rotation: [0.05, 0.28, -0.08],
+    scale: 1.45,
+    stars: [
+      [-2.4, 3.6, 0],
+      [2.1, 3.1, 0.1],
+      [-1.0, 0.1, -0.1],
+      [0.0, 0.0, 0],
+      [1.0, -0.1, 0.1],
+      [-2.2, -3.4, 0.1],
+      [2.4, -3.1, -0.1],
+    ],
+    edges: [
+      [0, 2],
+      [1, 4],
+      [2, 3],
+      [3, 4],
+      [2, 5],
+      [4, 6],
+      [0, 1],
+      [5, 6],
+    ],
+  },
+  {
+    // Southern Cross (Crux) - far lower right
+    id: 'crux',
+    position: [20, -14, -54],
+    rotation: [-0.08, -0.2, 0.18],
+    scale: 1.4,
+    stars: [
+      [0.0, 2.8, 0],
+      [0.0, -2.8, 0.1],
+      [-2.0, 0.4, -0.1],
+      [2.1, 0.2, 0.1],
+      [1.1, -1.1, 0],
+    ],
+    edges: [
+      [0, 1],
+      [2, 3],
+    ],
+  },
+  {
+    // Dipper arc - far lower left
+    id: 'dipper',
+    position: [-22, -13, -60],
+    rotation: [-0.05, 0.22, 0.06],
+    scale: 1.4,
+    stars: [
+      [-5.2, 1.4, 0],
+      [-3.1, 1.8, 0.1],
+      [-1.2, 1.1, -0.1],
+      [0.6, 0.2, 0],
+      [0.9, -1.7, 0.1],
+      [3.3, -1.9, -0.1],
+      [3.5, 0.1, 0],
+    ],
+    edges: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+      [5, 6],
+      [6, 3],
+    ],
+  },
+];
+
+function DistantConstellations() {
+  return (
+    <group>
+      {CONSTELLATIONS.map((c) => (
+        <group
+          key={c.id}
+          position={c.position}
+          rotation={c.rotation}
+          scale={c.scale}
+        >
+          {/* Delicate faint connecting lines */}
+          {c.edges.map(([a, b], idx) => (
+            <Line
+              key={idx}
+              points={[c.stars[a], c.stars[b]]}
+              color="#c9d6ea"
+              lineWidth={0.75}
+              transparent
+              opacity={0.18}
+            />
+          ))}
+
+          {/* Crisp pinpoint constellation stars */}
+          {c.stars.map((pos, idx) => (
+            <mesh key={idx} position={pos}>
+              <sphereGeometry args={[idx % 2 === 0 ? 0.11 : 0.085, 8, 8]} />
+              <meshBasicMaterial
+                color={idx % 3 === 0 ? '#f7e9d4' : '#dce7f7'}
+                transparent
+                opacity={0.85}
+              />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
 }
 
 // ── Scroll Choreography Keyframes ───────────────────────────────────────────
@@ -60,7 +202,6 @@ function sampleKeyframes(progress: number) {
 
   const span = end.t - start.t || 1;
   const rawAlpha = (clamped - start.t) / span;
-  // Smoothstep easing between keyframes
   const alpha = rawAlpha * rawAlpha * (3 - 2 * rawAlpha);
 
   return {
@@ -72,6 +213,70 @@ function sampleKeyframes(progress: number) {
     rz: THREE.MathUtils.lerp(start.rot[2], end.rot[2], alpha),
     scale: THREE.MathUtils.lerp(start.scale, end.scale, alpha),
   };
+}
+
+// ── Deep Space Starfield & Constellations ───────────────────────────────────
+
+function SpaceField({
+  scrollRef,
+  mouseRef,
+}: {
+  scrollRef: React.RefObject<number>;
+  mouseRef: React.RefObject<{ x: number; y: number }>;
+}) {
+  const fieldRef = useRef<THREE.Group>(null);
+
+  useFrame((state, delta) => {
+    if (!fieldRef.current) return;
+    const dt = Math.min(delta, 0.05);
+    const lerpFactor = 1 - Math.exp(-dt * 2.2);
+
+    const targetRotY =
+      state.clock.elapsedTime * 0.005 +
+      scrollRef.current * 0.35 +
+      mouseRef.current.x * 0.06;
+    const targetRotX =
+      scrollRef.current * 0.14 - mouseRef.current.y * 0.05;
+
+    fieldRef.current.rotation.y = THREE.MathUtils.lerp(
+      fieldRef.current.rotation.y,
+      targetRotY,
+      lerpFactor
+    );
+    fieldRef.current.rotation.x = THREE.MathUtils.lerp(
+      fieldRef.current.rotation.x,
+      targetRotX,
+      lerpFactor
+    );
+  });
+
+  return (
+    <group ref={fieldRef}>
+      {/* Subtle, sparse deep-space pinprick stars */}
+      <Stars
+        radius={115}
+        depth={70}
+        count={1500}
+        factor={2.1}
+        saturation={0.05}
+        fade
+        speed={0.25}
+      />
+
+      {/* Far-away constellation star patterns */}
+      <DistantConstellations />
+
+      {/* A few very faint drifting starlight specks */}
+      <Sparkles
+        count={40}
+        scale={[30, 20, 20]}
+        size={0.95}
+        speed={0.1}
+        opacity={0.32}
+        color="#f3e7d8"
+      />
+    </group>
+  );
 }
 
 // ── Reactive 3D Station ─────────────────────────────────────────────────────
@@ -134,7 +339,7 @@ function ReactiveStation({
       groupRef.current.scale.set(s, s, s);
     }
 
-    // Subtle camera parallax for depth
+    // Subtle camera parallax for orbital depth
     const nextCamX = THREE.MathUtils.lerp(
       state.camera.position.x,
       smoothMouse.current.x * 0.55,
@@ -194,8 +399,18 @@ export default function SpaceStation() {
       aria-hidden="true"
       className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
     >
-      {/* Subtle warm ambient atmosphere behind the 3D object */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_32%,color-mix(in_srgb,var(--accent)_11%,transparent),transparent_60%),radial-gradient(ellipse_at_24%_78%,color-mix(in_srgb,var(--ink)_6%,transparent),transparent_55%)]" />
+      {/* Deep quiet dark space backdrop */}
+      {isDark ? (
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 70% 55% at 72% 28%, rgba(28, 38, 56, 0.16) 0%, transparent 60%), radial-gradient(circle at 50% 50%, #07080d 0%, #030407 100%)',
+          }}
+        />
+      ) : (
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_32%,color-mix(in_srgb,var(--accent)_10%,transparent),transparent_60%)]" />
+      )}
 
       <Suspense fallback={null}>
         <Canvas
@@ -205,37 +420,40 @@ export default function SpaceStation() {
           gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
           performance={{ min: 0.5 }}
         >
+          {/* Real orbital lighting: crisp sunlight + faint cool earthshine */}
           <ambientLight
-            intensity={isDark ? 0.5 : 0.8}
-            color={isDark ? '#ebe3d8' : '#fffaf2'}
+            intensity={isDark ? 0.2 : 0.78}
+            color={isDark ? '#d8e0ec' : '#fffaf2'}
           />
 
-          {/* Warm studio key light */}
+          {/* Primary solar key light */}
           <directionalLight
-            position={[6, 8, 6]}
-            intensity={isDark ? 1.85 : 2.0}
-            color="#fff2df"
+            position={[9, 7, 6]}
+            intensity={isDark ? 2.5 : 2.0}
+            color="#fff4e0"
           />
 
-          {/* Soft architectural rim light */}
+          {/* Subtle cool earthshine rim light */}
           <directionalLight
-            position={[-6, 3, -5]}
-            intensity={isDark ? 0.95 : 0.75}
-            color={isDark ? '#c4d4e6' : '#dce6f2'}
+            position={[-8, -3, -6]}
+            intensity={isDark ? 0.65 : 0.75}
+            color={isDark ? '#8bb0d8' : '#dce6f2'}
           />
 
-          {/* Warm terracotta under-fill */}
+          {/* Warm subtle bounce */}
           <pointLight
-            position={[0, -5, 3]}
-            intensity={isDark ? 0.65 : 0.4}
-            color="#e08b60"
+            position={[2, -6, 3]}
+            intensity={isDark ? 0.3 : 0.4}
+            color="#d98b62"
           />
+
+          {isDark && <SpaceField scrollRef={scrollRef} mouseRef={mouseRef} />}
 
           <ReactiveStation scrollRef={scrollRef} mouseRef={mouseRef} />
 
           <Environment
-            preset={isDark ? 'city' : 'studio'}
-            environmentIntensity={isDark ? 0.45 : 0.55}
+            preset={isDark ? 'night' : 'studio'}
+            environmentIntensity={isDark ? 0.3 : 0.55}
           />
         </Canvas>
       </Suspense>
