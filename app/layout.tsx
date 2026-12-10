@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, JetBrains_Mono } from "next/font/google";
+import { Geist, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
 import JsonLd from "./components/JsonLd";
@@ -7,6 +7,14 @@ import JsonLd from "./components/JsonLd";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -19,12 +27,12 @@ const jetbrainsMono = JetBrains_Mono({
 const rawSiteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://www.kavindubimsara.dev");
-const siteUrl = rawSiteUrl.replace(/\/+$/, '');
+const siteUrl = rawSiteUrl.replace(/\/+$/, "");
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f9f9f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#090d12" },
+    { media: "(prefers-color-scheme: dark)", color: "#111110" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f4ef" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -32,13 +40,13 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: "Kavindu Bimsara Portfolio",
+  applicationName: "Kavindu Bimsara",
   title: {
-    default: "Kavindu Bimsara | DevOps Engineer & Software Engineer",
-    template: "%s | Kavindu Bimsara",
+    default: "Kavindu Bimsara | DevOps & Software Engineer",
+    template: "%s · Kavindu Bimsara",
   },
   description:
-    "Portfolio of Kavindu Bimsara, Associate DevOps Engineer & Software Engineer. Specializing in Kubernetes, GCP & AWS cloud infrastructure, Terraform IaC, CI/CD pipelines, and Next.js full-stack development.",
+    "Portfolio of Kavindu Bimsara, Associate DevOps Engineer at Behaviol and Software Engineering undergraduate at SLTC. Building cloud infrastructure with Kubernetes, Terraform, GCP & AWS, and full-stack software with Next.js and TypeScript.",
   keywords: [
     "Kavindu Bimsara",
     "DevOps Engineer",
@@ -49,14 +57,15 @@ export const metadata: Metadata = {
     "Terraform IaC",
     "Google Cloud Platform GCP",
     "Amazon Web Services AWS",
-    "Docker Containerization",
-    "CI/CD Automation",
+    "Docker",
+    "CI/CD",
     "GitHub Actions",
     "Jenkins",
-    "Next.js Developer",
-    "TypeScript Full Stack",
-    "FastAPI Python",
-    "Prometheus Grafana",
+    "Next.js",
+    "TypeScript",
+    "FastAPI",
+    "Prometheus",
+    "Grafana",
     "SLTC Research University",
   ],
   authors: [{ name: "Kavindu Bimsara", url: siteUrl }],
@@ -70,25 +79,25 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "/",
-    siteName: "Kavindu Bimsara Portfolio",
-    title: "Kavindu Bimsara | DevOps Engineer & Software Engineer",
+    siteName: "Kavindu Bimsara",
+    title: "Kavindu Bimsara | DevOps & Software Engineer",
     description:
-      "Associate DevOps Engineer & Software Engineer specializing in GCP, AWS, Kubernetes, Terraform IaC, CI/CD automation, and modern full-stack web applications.",
+      "Associate DevOps Engineer & Software Engineer building cloud infrastructure (GCP, AWS, Kubernetes, Terraform) and full-stack web applications.",
     images: [
       {
         url: "/b&w.png",
         width: 1024,
         height: 1024,
-        alt: "Kavindu Bimsara - DevOps Engineer & Software Engineer",
+        alt: "Kavindu Bimsara, DevOps & Software Engineer",
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kavindu Bimsara | DevOps Engineer & Software Engineer",
+    title: "Kavindu Bimsara | DevOps & Software Engineer",
     description:
-      "Associate DevOps Engineer & Software Engineer specializing in GCP, AWS, Kubernetes, Terraform IaC, and full-stack Next.js applications.",
+      "Associate DevOps Engineer & Software Engineer specializing in GCP, AWS, Kubernetes, Terraform, and full-stack Next.js applications.",
     images: ["/b&w.png"],
     creator: "@kbimsara",
   },
@@ -107,10 +116,6 @@ export const metadata: Metadata = {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
   },
-  // Uncomment and add your Google Search Console verification code:
-  // verification: {
-  //   google: "your-google-verification-code",
-  // },
 };
 
 export default function RootLayout({
@@ -119,22 +124,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
-        {/* DNS prefetch & preconnect for external origins */}
         <link rel="dns-prefetch" href="https://github.com" />
         <link rel="dns-prefetch" href="https://linkedin.com" />
         <link rel="preconnect" href="https://github.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://linkedin.com" crossOrigin="anonymous" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.classList.remove('dark');}else{document.documentElement.classList.add('dark');}}catch(e){}})();`,
           }}
         />
         <JsonLd />
       </head>
       <body
-        className={`${geistSans.variable} ${jetbrainsMono.variable} bg-background bg-grid-blueprint text-on-surface font-sans antialiased relative min-h-screen`}
+        className={`${geistSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} bg-paper text-ink font-sans antialiased selection:bg-accent/25 selection:text-ink relative min-h-screen`}
       >
         <SmoothScroll />
         {children}

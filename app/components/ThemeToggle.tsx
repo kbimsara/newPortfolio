@@ -33,7 +33,7 @@ function getSnapshot(): 'dark' | 'light' {
 }
 
 function getServerSnapshot(): 'dark' | 'light' {
-  return 'light';
+  return 'dark';
 }
 
 export default function ThemeToggle({ className = '' }: ThemeToggleProps) {
@@ -59,48 +59,43 @@ export default function ThemeToggle({ className = '' }: ThemeToggleProps) {
     <button
       type="button"
       onClick={toggleTheme}
-      className={`px-2.5 py-1 text-[11px] font-mono tracking-[0.06em] border border-surface-container-highest bg-surface hover:bg-surface-container-low text-primary transition-colors flex items-center gap-1.5 rounded cursor-pointer select-none ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-full border border-rule bg-paper-elevated hover:border-rule-strong text-ink-muted hover:text-ink transition-colors text-xs cursor-pointer select-none ${className}`}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       {isDark ? (
-        <>
-          <svg
-            className="w-3.5 h-3.5 text-secondary flex-shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            strokeWidth={1.8}
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="4" />
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
-            />
-          </svg>
-          <span className="font-semibold text-secondary">LIGHT</span>
-        </>
+        <svg
+          className="w-3.5 h-3.5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          strokeWidth={1.7}
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+          />
+        </svg>
       ) : (
-        <>
-          <svg
-            className="w-3.5 h-3.5 text-secondary flex-shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            strokeWidth={1.8}
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-            />
-          </svg>
-          <span className="font-semibold text-secondary">DARK</span>
-        </>
+        <svg
+          className="w-3.5 h-3.5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          strokeWidth={1.7}
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+          />
+        </svg>
       )}
+      <span className="sr-only sm:not-sr-only">{isDark ? 'Light' : 'Dark'}</span>
     </button>
   );
 }

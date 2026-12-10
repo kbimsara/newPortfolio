@@ -1,68 +1,77 @@
 'use client';
 
-const axioms = [
-  {
-    num: '01',
-    title: 'Declarative Infrastructure',
-    description:
-      'Provisioning Google Cloud Platform (GCP) and Amazon Web Services (AWS) resources via Terraform IaC so cloud environments remain repeatable, auditable, and free of manual console drift.',
-  },
-  {
-    num: '02',
-    title: 'Continuous Observability',
-    description:
-      'Pairing Kubernetes workloads with Prometheus metric exporters and Grafana dashboards so cluster health, latency budgets, and resource saturation stay visible in real time.',
-  },
-  {
-    num: '03',
-    title: 'Automated CI/CD Delivery',
-    description:
-      'Packaging microservices with multi-stage Docker builds and automating build, test, and release pipelines through GitHub Actions, Jenkins, and shell automation.',
-  },
-  {
-    num: '04',
-    title: 'Full-Stack Software Ownership',
-    description:
-      'Bridging software engineering and DevOps - connecting clean Next.js, React, Node.js, and Python FastAPI codebases directly to highly reliable cloud runtimes.',
-  },
+import Image from 'next/image';
+
+const FACTS = [
+  { label: 'Based in', value: 'Kalutara, Sri Lanka' },
+  { label: 'Current Role', value: 'Associate DevOps Engineer, Behaviol' },
+  { label: 'Studying', value: 'B.Sc. (Hons) Software Engineering, SLTC' },
+  { label: 'Availability', value: 'Open to remote & engineering roles' },
 ];
 
 export default function About() {
   return (
-    <section className="border-b border-surface-container-highest pb-12" id="about">
-      <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="text-[11px] font-mono tracking-[0.06em] text-secondary mb-1 uppercase">
-            06 // CORE INVARIANTS &amp; PHILOSOPHY
-          </div>
-          <h2 className="text-2xl md:text-[2rem] font-medium text-primary tracking-[-0.02em] leading-tight">
-            Engineering Axioms &amp; Background
-          </h2>
-        </div>
-        <div className="font-mono text-[11px] tracking-[0.06em] text-outline uppercase">
-          SLTC RESEARCH UNIVERSITY • BEHAVIOL PTY LTD
-        </div>
-      </div>
-
-      <p className="text-[15px] leading-[1.625rem] text-on-surface-variant max-w-3xl mb-8">
-        I am an <strong className="text-secondary font-medium">Associate DevOps Engineer</strong> at Behaviol Pty Ltd and a Software Engineering undergraduate at <strong className="text-primary font-medium">SLTC Research University</strong>. My engineering focus centers on automating cloud infrastructure across <strong className="text-primary font-medium">Google Cloud (GCP)</strong> and <strong className="text-primary font-medium">AWS</strong> using <strong className="text-primary font-medium">Terraform IaC</strong>, managing containerized workloads on <strong className="text-primary font-medium">Kubernetes</strong> and <strong className="text-primary font-medium">Docker</strong>, orchestrating robust CI/CD delivery pipelines, and developing scalable full-stack web applications with <strong className="text-primary font-medium">Next.js</strong>, <strong className="text-primary font-medium">TypeScript</strong>, and <strong className="text-primary font-medium">Python</strong>. Based in Kalutara, Sri Lanka - available for remote engineering opportunities worldwide.
-      </p>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {axioms.map((item) => (
-          <div
-            key={item.num}
-            className="p-5 bg-surface-container-low border border-surface-container-highest rounded hover:border-outline transition-colors"
-          >
-            <div className="text-[3.5rem] text-outline-variant font-light leading-none mb-2">
-              {item.num}
+    <section id="about" className="py-16 md:py-24">
+      <div className="glass-card rounded-3xl p-6 sm:p-8 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        {/* Portrait Column */}
+        <div className="lg:col-span-5">
+          <div className="relative max-w-sm mx-auto lg:max-w-none">
+            <div className="aspect-[4/5] w-full overflow-hidden rounded-2xl border border-rule bg-paper-subtle relative">
+              <Image
+                src="/b&w.png"
+                alt="Kavindu Bimsara"
+                fill
+                sizes="(max-width: 1024px) 100vw, 420px"
+                className="object-cover object-top grayscale contrast-[1.04]"
+              />
             </div>
-            <h3 className="font-medium text-primary mb-2 text-base">{item.title}</h3>
-            <p className="text-on-surface-variant text-xs leading-relaxed">
-              {item.description}
+            <p className="mt-3 font-mono text-[11px] text-ink-soft flex items-center justify-between">
+              <span>Kavindu Bimsara</span>
+              <span>Kalutara, LK</span>
             </p>
           </div>
-        ))}
+        </div>
+
+        {/* Story Column */}
+        <div className="lg:col-span-7 space-y-6">
+          <div>
+            <p className="font-mono text-xs text-accent tracking-wide uppercase mb-2">
+              About
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.1] text-ink">
+              An engineer who cares about both the code and where it runs.
+            </h2>
+          </div>
+
+          <div className="space-y-4 text-[16px] leading-relaxed text-ink-muted">
+            <p>
+              I&apos;m an Associate DevOps Engineer at{' '}
+              <span className="text-ink font-medium">Behaviol Pty Ltd</span> and a Software
+              Engineering undergraduate at{' '}
+              <span className="text-ink font-medium">SLTC Research University</span>. I started out
+              building full-stack web applications and quickly realized I enjoyed the infrastructure
+              side just as much, making sure the systems behind an app are automated, observable,
+              and dependable.
+            </p>
+            <p>
+              Day to day, I work with Docker, Kubernetes on Google Cloud, Terraform, GitHub Actions,
+              Jenkins, Prometheus, and Grafana. Outside of infrastructure, I still love building
+              products end-to-end with Next.js, TypeScript, Node.js, and Python FastAPI.
+            </p>
+          </div>
+
+          {/* Quick Facts */}
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-rule">
+            {FACTS.map((f) => (
+              <div key={f.label} className="space-y-0.5">
+                <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                  {f.label}
+                </dt>
+                <dd className="text-sm font-medium text-ink">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </section>
   );

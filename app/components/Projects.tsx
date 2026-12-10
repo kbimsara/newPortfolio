@@ -4,415 +4,406 @@ import { useState } from 'react';
 
 const GH = 'https://github.com/kbimsara';
 
-type Project = {
+type FilterKey = 'all' | 'devops' | 'fullstack' | 'ai';
+
+interface Project {
   title: string;
+  subtitle: string;
   year: string;
-  type: string;
+  category: Exclude<FilterKey, 'all'>;
+  categoryLabel: string;
   description: string;
+  architectureNote?: string;
+  highlights?: string[];
   tech: string[];
   featured: boolean;
   github: string;
-  repoSlug: string;
   link?: string;
   stars: number | null;
-  metrics?: { label: string; value: string }[];
-  specTitle?: string;
-  specBody?: string;
-};
+}
 
-const projects: Project[] = [
-  // ── FEATURED DOSSIERS ─────────────────────────────────────
+const PROJECTS: Project[] = [
+  // ── Featured Work ─────────────────────────────────────────
   {
-    title: 'JobScrapper - Automated Job Board Aggregator',
+    title: 'JobScrapper',
+    subtitle: 'Automated job board aggregator',
     year: '2026',
-    type: 'FULL-STACK',
+    category: 'fullstack',
+    categoryLabel: 'Full-Stack · Cloud',
     description:
-      'Full-stack Next.js web application that aggregates live job listings from LinkedIn and top job boards. Features an automated background worker deployed on Oracle Cloud that continuously scrapes and refreshes data every 15 minutes, with a modern frontend hosted on Vercel and persistent storage in MongoDB.',
-    tech: ['Next.js', 'React', 'Tailwind CSS', 'Vercel', 'Oracle Cloud', 'Web Scraping', 'MongoDB'],
+      'A full-stack Next.js web application that collects live job listings from LinkedIn and major boards. A dedicated background worker on Oracle Cloud refreshes listings every 15 minutes into MongoDB, keeping the Vercel-hosted frontend fast and current.',
+    architectureNote:
+      'Split runtime: the Next.js UI runs on Vercel while a scheduled worker on Oracle Cloud handles scraping and writes normalized listings to MongoDB every 15 minutes.',
+    highlights: ['15-min refresh cycle', 'Vercel + Oracle Cloud split', 'MongoDB persistence'],
+    tech: ['Next.js', 'React', 'Tailwind CSS', 'Oracle Cloud', 'MongoDB', 'Vercel'],
     featured: true,
     github: `${GH}/JobScrapper`,
-    repoSlug: 'kbimsara/JobScrapper',
     link: 'https://job-scrapper-tau-nine.vercel.app/',
     stars: null,
-    metrics: [
-      { label: 'REFRESH CADENCE', value: 'Every 15 Minutes' },
-      { label: 'FRONTEND HOST', value: 'Vercel (Next.js)' },
-      { label: 'SCRAPER RUNTIME', value: 'Oracle Cloud + MongoDB' },
-    ],
-    specTitle: '// STACK OVERVIEW: JOBSCRAPPER SPLIT RUNTIME',
-    specBody: `frontend:
-  framework: Next.js + React + Tailwind CSS
-  host: Vercel
-backend_worker:
-  host: Oracle Cloud
-  schedule: "*/15 * * * *" (15-minute scraping refresh)
-  sources: LinkedIn & major job boards
-datastore: MongoDB`,
   },
   {
-    title: 'Z-Score University Finder - ML Course Recommender',
-    year: '2025',
-    type: 'ML / AI PROJECT',
-    description:
-      'Machine learning web app that recommends Sri Lankan state university courses based on G.C.E. A/L Z-scores, academic stream, and district. Utilizes LightGBM regression and scikit-learn models served through a Python FastAPI backend with real-time searchable filters in Next.js.',
-    tech: ['Next.js', 'FastAPI', 'Python', 'LightGBM', 'scikit-learn', 'Tailwind'],
-    featured: true,
-    github: `${GH}/Z-ScoreUniFinder`,
-    repoSlug: 'kbimsara/Z-ScoreUniFinder',
-    stars: 3,
-    metrics: [
-      { label: 'ML ENGINE', value: 'LightGBM + scikit-learn' },
-      { label: 'API SERVICE', value: 'Python FastAPI' },
-      { label: 'GITHUB STARS', value: '3 Stars' },
-    ],
-    specTitle: '// STACK OVERVIEW: ML RANKING PIPELINE',
-    specBody: `client:
-  framework: Next.js + Tailwind CSS
-  features: Real-time searchable stream & district filters
-inference_api:
-  framework: FastAPI (Python)
-  model: LightGBM + scikit-learn
-  inputs: [z_score, academic_stream, district]`,
-  },
-  {
-    title: 'Todo App Cloud Infrastructure - Terraform & GCP CI/CD',
+    title: 'Todo App Cloud Infrastructure',
+    subtitle: 'Terraform and GCP automated delivery',
     year: '2026',
-    type: 'DEVOPS PROJECT',
+    category: 'devops',
+    categoryLabel: 'DevOps · IaC',
     description:
-      'Production-grade cloud infrastructure on Google Cloud Platform (GCP) provisioned with Terraform Infrastructure as Code (IaC). Application runtime containerized with Docker and deployments fully automated via GitHub Actions CI/CD pipelines.',
+      'End-to-end cloud infrastructure on Google Cloud Platform provisioned declaratively with Terraform. The application stack is packaged with Docker and shipped automatically through GitHub Actions CI/CD pipelines with zero manual console steps.',
+    architectureNote:
+      'Infrastructure modules define networking, compute, and deployment targets on GCP. Every push triggers container builds and automated rollout through GitHub Actions.',
+    highlights: ['Declarative Terraform on GCP', 'Dockerized runtime', 'GitHub Actions CI/CD'],
     tech: ['Terraform', 'GCP', 'Docker', 'GitHub Actions', 'Next.js', 'MongoDB'],
     featured: true,
     github: `${GH}/todo_infrastructure`,
-    repoSlug: 'kbimsara/todo_infrastructure',
     stars: null,
-    metrics: [
-      { label: 'CLOUD PROVIDER', value: 'Google Cloud (GCP)' },
-      { label: 'PROVISIONING', value: 'Terraform IaC' },
-      { label: 'DELIVERY', value: 'Docker + GitHub Actions' },
-    ],
-    specTitle: '// INFRASTRUCTURE SPECIFICATION: GCP + TERRAFORM',
-    specBody: `provider: Google Cloud Platform (GCP)
-iac_tool: Terraform
-containerization: Docker
-ci_cd: GitHub Actions automated build & deploy
-application:
-  frontend: Next.js
-  database: MongoDB`,
   },
   {
-    title: 'TripGo - AI Trip Planner with Geospatial Guardrails',
+    title: 'Z-Score University Finder',
+    subtitle: 'ML-powered Sri Lankan university course recommender',
     year: '2025',
-    type: 'AI / FULL-STACK',
+    category: 'ai',
+    categoryLabel: 'Machine Learning · Web',
     description:
-      'AI-powered travel itinerary generator that creates day-by-day trip plans with GPS-validated locations, real road routing, and an interactive map. Prevents AI hallucination via bounding-box filtering and haversine checks. Supports Claude, OpenRouter, and Ollama.',
-    tech: ['Next.js', 'TypeScript', 'Claude AI', 'MongoDB', 'Leaflet', 'NextAuth', 'Tailwind'],
+      'Helps Sri Lankan G.C.E. A/L students explore eligible state university courses based on their Z-score, academic stream, and district. Combines LightGBM regression and scikit-learn models served via Python FastAPI with an instant-filter Next.js interface.',
+    architectureNote:
+      'A Python FastAPI service loads trained LightGBM and scikit-learn models to score course eligibility in real time, consumed by a responsive Next.js client.',
+    highlights: ['LightGBM + scikit-learn', 'Python FastAPI backend', '3 GitHub stars'],
+    tech: ['Next.js', 'FastAPI', 'Python', 'LightGBM', 'scikit-learn', 'Tailwind CSS'],
+    featured: true,
+    github: `${GH}/Z-ScoreUniFinder`,
+    stars: 3,
+  },
+  {
+    title: 'TripGo',
+    subtitle: 'AI travel itinerary planner with geospatial guardrails',
+    year: '2025',
+    category: 'ai',
+    categoryLabel: 'AI · Full-Stack',
+    description:
+      'Generates day-by-day travel plans with real road routing and an interactive Leaflet map. To prevent hallucinated places, every AI suggestion passes through GPS verification, bounding-box filtering, and haversine distance checks. Supports Claude, OpenRouter, and local Ollama.',
+    architectureNote:
+      'Pluggable LLM providers (Claude, OpenRouter, Ollama) feed a deterministic validation layer that verifies coordinates and road routes before rendering on Leaflet.',
+    highlights: ['Bounding-box + Haversine checks', 'Claude / OpenRouter / Ollama', 'Leaflet + NextAuth'],
+    tech: ['Next.js', 'TypeScript', 'Claude AI', 'MongoDB', 'Leaflet', 'NextAuth'],
     featured: true,
     github: `${GH}/tripGo`,
-    repoSlug: 'kbimsara/tripGo',
     stars: null,
-    metrics: [
-      { label: 'LLM PROVIDERS', value: 'Claude / OpenRouter / Ollama' },
-      { label: 'ANTI-HALLUCINATION', value: 'Bounding-Box + Haversine' },
-      { label: 'MAPPING & AUTH', value: 'Leaflet + NextAuth' },
-    ],
-    specTitle: '// SYSTEM DESIGN: DETERMINISTIC GEO-VALIDATION',
-    specBody: `app: Next.js + TypeScript + NextAuth + MongoDB
-mapping: Leaflet interactive map + real road routing
-llm_backends: [Claude, OpenRouter, Ollama]
-validation:
-  - GPS coordinate verification
-  - Bounding-box spatial filtering
-  - Haversine distance checks`,
   },
-  // ── ADDITIONAL REPOSITORIES ───────────────────────────────
+  // ── Archive ───────────────────────────────────────────────
   {
     title: 'LMS Cloud Infrastructure (AWS)',
+    subtitle: 'Scalable AWS Terraform architecture',
     year: '2024',
-    type: 'DEVOPS PROJECT',
+    category: 'devops',
+    categoryLabel: 'DevOps',
     description:
-      'AWS-based Terraform IaC for a scalable library management system - VPC, EC2 auto-scaling, RDS MySQL, ALB, S3, Lambda, CloudWatch, GitHub Actions CI/CD.',
-    tech: ['Terraform', 'AWS', 'EC2', 'RDS', 'Lambda', 'S3', 'GitHub Actions'],
+      'Terraform IaC for a scalable library management system on AWS with VPC, EC2 auto-scaling, RDS MySQL, ALB, S3, Lambda, CloudWatch, and GitHub Actions CI/CD.',
+    tech: ['Terraform', 'AWS', 'EC2', 'RDS', 'Lambda', 'GitHub Actions'],
     featured: false,
     github: `${GH}/lms-infrastructure`,
-    repoSlug: 'kbimsara/lms-infrastructure',
     stars: 1,
   },
   {
     title: 'GlobalBooks Microservices ESB',
+    subtitle: 'Event-driven book commerce',
     year: '2024',
-    type: 'MICROSERVICES',
+    category: 'fullstack',
+    categoryLabel: 'Microservices',
     description:
-      'Enterprise Service Bus orchestrating book purchase lifecycles across order, payment, and shipping microservices using RabbitMQ, BPEL workflows, and OAuth2/JWT.',
-    tech: ['Node.js', 'Java Spring Boot', 'RabbitMQ', 'MongoDB', 'Docker', 'Swagger'],
+      'Enterprise Service Bus orchestrating order, payment, and shipping microservices with RabbitMQ, BPEL workflows, and OAuth2/JWT.',
+    tech: ['Node.js', 'Java Spring Boot', 'RabbitMQ', 'MongoDB', 'Docker'],
     featured: false,
     github: `${GH}/MicroServices-CourceWork`,
-    repoSlug: 'kbimsara/MicroServices-CourceWork',
     stars: null,
   },
   {
     title: 'MovieHub',
+    subtitle: 'Full-stack movie platform',
     year: '2025',
-    type: 'FULL-STACK',
+    category: 'fullstack',
+    categoryLabel: 'Full-Stack',
     description:
-      'Full-stack movie platform with a TypeScript frontend and C# .NET backend services, orchestrated via Docker Compose.',
-    tech: ['TypeScript', 'C#', '.NET', 'Docker Compose', 'Postman'],
+      'TypeScript frontend paired with C# .NET backend services, containerized and orchestrated locally with Docker Compose.',
+    tech: ['TypeScript', 'C#', '.NET', 'Docker Compose'],
     featured: false,
     github: `${GH}/movieHub`,
-    repoSlug: 'kbimsara/movieHub',
     stars: null,
   },
   {
-    title: 'QReturn - Lost & Found Web App',
+    title: 'QReturn',
+    subtitle: 'QR-based lost & found platform',
     year: '2025',
-    type: 'RESEARCH PROJECT',
+    category: 'fullstack',
+    categoryLabel: 'Research',
     description:
-      'Addresses loss of items, pets, and missing persons in Sri Lanka using QR code tagging, map-based notifications, and privacy-focused crowdsourced communication.',
-    tech: ['React', 'Node.js', 'MongoDB', 'Google Maps API', 'QR Code'],
+      'Helps reconnect lost items, pets, and missing persons in Sri Lanka using QR tagging, Google Maps notifications, and privacy-first chat.',
+    tech: ['React', 'Node.js', 'MongoDB', 'Google Maps API'],
     featured: false,
     github: `${GH}/Chat-Qreturn`,
-    repoSlug: 'kbimsara/Chat-Qreturn',
     stars: null,
   },
   {
-    title: 'To-Do App (MERN + Docker)',
+    title: 'MERN To-Do (Dockerized)',
+    subtitle: 'Containerized task manager',
     year: '2024',
-    type: 'WEB PROJECT',
+    category: 'devops',
+    categoryLabel: 'Web · Docker',
     description:
-      'Full-stack task management app with REST API, containerised with Docker for local development and deployment.',
+      'Full-stack MERN task manager with REST API, packaged in Docker for consistent local development and deployment.',
     tech: ['React', 'Node.js', 'Express.js', 'MongoDB', 'Docker'],
     featured: false,
     github: `${GH}/Docker-Dev`,
-    repoSlug: 'kbimsara/Docker-Dev',
     stars: 1,
   },
   {
-    title: 'OnCloudOTP - Mail Verification SaaS',
+    title: 'OnCloudOTP',
+    subtitle: 'Email verification SaaS API',
     year: '2023',
-    type: 'SAAS PROJECT',
+    category: 'fullstack',
+    categoryLabel: 'SaaS',
     description:
-      'API-driven system allowing developers to manage users and verify email validity using a custom cURL API integrated with Google Cloud.',
-    tech: ['PHP', 'MySQL', 'cURL', 'JSON', 'Bootstrap', 'Google Cloud'],
+      'API-driven service letting developers manage users and verify email validity via custom cURL endpoints on Google Cloud.',
+    tech: ['PHP', 'MySQL', 'cURL', 'Google Cloud'],
     featured: false,
     github: `${GH}/OnCloudOTP-SaaS`,
-    repoSlug: 'kbimsara/OnCloudOTP-SaaS',
     stars: 1,
   },
   {
     title: 'Online Chat Application',
+    subtitle: 'Real-time Ajax messaging',
     year: '2024',
-    type: 'WEB PROJECT',
+    category: 'fullstack',
+    categoryLabel: 'Web',
     description:
-      'Real-time PHP chat app with contact management and dynamic Ajax updates.',
+      'Lightweight PHP and MySQL chat app with contact management and live Ajax updates.',
     tech: ['PHP', 'JavaScript', 'MySQL', 'Ajax', 'Bootstrap'],
     featured: false,
     github: `${GH}/ChatWebApplication-php`,
-    repoSlug: 'kbimsara/ChatWebApplication-php',
     stars: 1,
   },
 ];
 
-export default function Projects() {
-  const [openSpecs, setOpenSpecs] = useState<Record<string, boolean>>({});
-  const featured = projects.filter((p) => p.featured);
-  const grid = projects.filter((p) => !p.featured);
+const FILTERS: { key: FilterKey; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'devops', label: 'DevOps & Cloud' },
+  { key: 'fullstack', label: 'Full-Stack' },
+  { key: 'ai', label: 'AI & ML' },
+];
 
-  const toggleSpec = (title: string) => {
-    setOpenSpecs((prev) => ({ ...prev, [title]: !prev[title] }));
+export default function Projects() {
+  const [filter, setFilter] = useState<FilterKey>('all');
+  const [openNotes, setOpenNotes] = useState<Record<string, boolean>>({});
+
+  const featured = PROJECTS.filter(
+    (p) => p.featured && (filter === 'all' || p.category === filter)
+  );
+  const archive = PROJECTS.filter(
+    (p) => !p.featured && (filter === 'all' || p.category === filter)
+  );
+
+  const toggleNote = (title: string) => {
+    setOpenNotes((prev) => ({ ...prev, [title]: !prev[title] }));
   };
 
   return (
-    <section className="border-b border-surface-container-highest pb-12" id="monographs">
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-        <div>
-          <div className="text-[11px] font-mono tracking-[0.06em] text-secondary mb-1 uppercase">
-            05 // ENGINEERING PROJECTS
-          </div>
-          <h2 className="text-2xl md:text-[2rem] font-medium text-primary tracking-[-0.02em] leading-tight">
-            Featured Project Dossiers
+    <section id="work" className="py-16 md:py-24">
+      {/* Section Header */}
+      <div className="glass-card rounded-3xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="max-w-xl">
+          <p className="font-mono text-xs text-accent tracking-wide uppercase mb-2">
+            Selected Work
+          </p>
+          <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.1] text-ink">
+            Systems, cloud infrastructure, and full-stack builds.
           </h2>
         </div>
-        <div className="font-mono text-[11px] tracking-[0.06em] text-outline uppercase">
-          PRODUCTION APPS, CLOUD IAC &amp; AI SYSTEMS
+
+        {/* Filter Pills */}
+        <div
+          className="flex flex-wrap gap-2"
+          role="tablist"
+          aria-label="Filter projects by category"
+        >
+          {FILTERS.map((f) => {
+            const active = filter === f.key;
+            return (
+              <button
+                key={f.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(f.key)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-ink text-paper'
+                    : 'bg-paper/45 border border-rule text-ink-muted hover:text-ink hover:border-rule-strong'
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Featured Dossiers */}
-      <div className="space-y-6">
-        {featured.map((p, idx) => {
-          const isOpen = !!openSpecs[p.title];
-          return (
-            <article
-              key={p.title}
-              className="bg-surface-container-low border border-surface-container-highest rounded-lg p-6 sm:p-8 transition-colors hover:border-outline"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-container pb-4 mb-5 text-[11px] font-mono tracking-[0.06em]">
-                <span className="text-secondary font-semibold">
-                  {`DOSSIER #0${idx + 1} // ${p.type}`}
-                </span>
-                <div className="flex items-center gap-3 text-outline">
-                  {p.stars !== null && (
-                    <span className="text-primary font-medium">★ {p.stars} STARS</span>
-                  )}
-                  <span>YEAR: {p.year}</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-8">
-                  <h3 className="text-xl font-medium text-primary tracking-[-0.01em] mb-3">
-                    {p.title}
-                  </h3>
-                  <p className="text-[15px] leading-[1.625rem] text-on-surface-variant mb-4">
-                    {p.description}
-                  </p>
-
-                  {p.metrics && (
-                    <div className="flex flex-wrap gap-6 font-mono text-[13px] pt-2">
-                      {p.metrics.map((m) => (
-                        <div key={m.label} className="border-l-2 border-primary pl-3">
-                          <span className="text-outline text-[10px] block">{m.label}</span>
-                          <span className="text-primary font-semibold">{m.value}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="lg:col-span-4 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-surface-container pt-4 lg:pt-0 lg:pl-6 font-mono">
-                  <div>
-                    <span className="text-[11px] text-outline uppercase block mb-2">
-                      TECHNOLOGY STACK
+      {/* Featured Cards */}
+      {featured.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+          {featured.map((p, idx) => {
+            const isOpen = !!openNotes[p.title];
+            return (
+              <article
+                key={p.title}
+                className="group glass-card glass-card-hover rounded-3xl p-6 sm:p-8 flex flex-col justify-between"
+              >
+                <div>
+                  {/* Meta row */}
+                  <div className="flex items-center justify-between gap-3 text-xs font-mono text-ink-soft mb-4">
+                    <span>
+                      0{idx + 1} · {p.categoryLabel}
                     </span>
-                    <div className="flex flex-wrap gap-1.5 mb-4">
-                      {p.tech.map((t) => (
-                        <span
-                          key={t}
-                          className="px-2 py-0.5 text-[10px] tracking-[0.04em] bg-surface border border-surface-container-highest rounded text-on-surface-variant"
-                        >
-                          {t.toUpperCase()}
-                        </span>
-                      ))}
+                    <div className="flex items-center gap-3">
+                      {p.stars !== null && (
+                        <span className="text-ink-muted">★ {p.stars}</span>
+                      )}
+                      <span>{p.year}</span>
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => toggleSpec(p.title)}
-                      className="w-full py-2 bg-surface hover:bg-surface-bright border border-surface-container-highest text-primary text-xs rounded text-center transition-colors cursor-pointer"
-                    >
-                      {isOpen ? '[-] Hide Stack Spec' : '[+] View Stack Spec'}
-                    </button>
+                  {/* Title */}
+                  <h3 className="font-serif text-2xl sm:text-[1.75rem] leading-snug text-ink mb-1">
+                    {p.title}
+                  </h3>
+                  <p className="text-sm text-accent mb-4">{p.subtitle}</p>
 
-                    <div className="flex items-center justify-between gap-2 pt-1 text-[11px]">
+                  {/* Description */}
+                  <p className="text-[15px] leading-relaxed text-ink-muted mb-5">
+                    {p.description}
+                  </p>
+
+                  {/* Highlights */}
+                  {p.highlights && (
+                    <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-ink-muted mb-5">
+                      {p.highlights.map((h) => (
+                        <li key={h} className="flex items-center gap-2">
+                          <span className="w-1 h-1 rounded-full bg-accent" aria-hidden="true" />
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {/* Expandable architecture note */}
+                  {isOpen && p.architectureNote && (
+                    <div className="mb-5 p-4 rounded-2xl bg-paper/55 border border-rule text-xs leading-relaxed text-ink-muted">
+                      <span className="block font-mono text-[10px] uppercase tracking-wider text-ink-soft mb-1">
+                        How it&apos;s built
+                      </span>
+                      {p.architectureNote}
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer */}
+                <div className="pt-5 border-t border-rule space-y-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {p.tech.map((t) => (
+                      <span
+                        key={t}
+                        className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-paper/45 border border-rule text-ink-muted"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-4 font-medium">
                       <a
                         href={p.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-primary hover:text-secondary underline decoration-secondary underline-offset-4"
+                        className="text-ink hover:text-accent underline decoration-rule-strong hover:decoration-accent underline-offset-4 transition-colors"
                       >
-                        GitHub Repo →
+                        GitHub Repo ↗
                       </a>
                       {p.link && (
                         <a
                           href={p.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-secondary hover:text-primary underline decoration-secondary underline-offset-4"
+                          className="text-accent hover:text-ink underline decoration-accent/50 underline-offset-4 transition-colors"
                         >
-                          Live App →
+                          Live Site ↗
                         </a>
                       )}
                     </div>
+
+                    {p.architectureNote && (
+                      <button
+                        type="button"
+                        onClick={() => toggleNote(p.title)}
+                        className="font-mono text-[11px] text-ink-soft hover:text-ink transition-colors cursor-pointer"
+                      >
+                        {isOpen ? 'Hide notes -' : 'Architecture notes +'}
+                      </button>
+                    )}
                   </div>
                 </div>
-              </div>
-
-              {isOpen && p.specBody && (
-                <div className="mt-6 pt-4 border-t border-surface-container-highest font-mono text-xs bg-surface p-4 rounded">
-                  <div className="text-secondary text-[11px] mb-2">{p.specTitle}</div>
-                  <pre className="text-on-surface-variant overflow-x-auto leading-relaxed custom-scrollbar">
-                    {p.specBody}
-                  </pre>
-                </div>
-              )}
-            </article>
-          );
-        })}
-      </div>
-
-      {/* Additional Projects Archive Grid */}
-      <div className="mt-10 space-y-4">
-        <div className="font-mono text-[11px] tracking-[0.06em] text-outline uppercase">
-          {`// ADDITIONAL REPOSITORIES & ACADEMIC SYSTEMS (${grid.length})`}
+              </article>
+            );
+          })}
         </div>
+      )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {grid.map((p) => (
-            <article
-              key={p.title}
-              className="p-5 bg-surface-container-low border border-surface-container-highest rounded hover:border-outline transition-colors flex flex-col justify-between space-y-4"
+      {/* Archive List */}
+      {archive.length > 0 && (
+        <div className="glass-card rounded-3xl p-6 sm:p-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-mono text-xs uppercase tracking-wider text-ink-soft">
+              More repositories ({archive.length})
+            </h3>
+            <a
+              href={`${GH}?tab=repositories`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-medium text-ink-muted hover:text-accent transition-colors"
             >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                  <span className="text-secondary font-medium">{p.type}</span>
-                  <div className="flex items-center gap-2 text-outline">
-                    {p.stars !== null && <span className="text-primary">★ {p.stars}</span>}
-                    <span>{p.year}</span>
-                  </div>
+              Browse all 55 on GitHub ↗
+            </a>
+          </div>
+
+          <div className="border-t border-rule divide-y divide-rule">
+            {archive.map((p) => (
+              <a
+                key={p.title}
+                href={p.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group py-4 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-baseline hover:bg-paper/35 -mx-3 px-3 rounded-xl transition-colors"
+              >
+                <div className="md:col-span-4 flex items-baseline gap-3">
+                  <span className="font-mono text-xs text-ink-soft">{p.year}</span>
+                  <span className="font-medium text-ink group-hover:text-accent transition-colors">
+                    {p.title}
+                  </span>
                 </div>
-
-                <h3 className="text-[16px] font-medium text-primary leading-snug">
-                  {p.title}
-                </h3>
-
-                <p className="text-[13px] leading-[1.375rem] text-on-surface-variant">
+                <p className="md:col-span-5 text-sm text-ink-muted leading-relaxed">
                   {p.description}
                 </p>
-              </div>
-
-              <div className="space-y-3 pt-3 border-t border-surface-container">
-                <div className="flex flex-wrap gap-1">
-                  {p.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="px-1.5 py-0.5 text-[10px] font-mono bg-surface text-on-surface-variant border border-surface-container-highest rounded"
-                    >
-                      {t}
-                    </span>
-                  ))}
+                <div className="md:col-span-3 flex items-center md:justify-end gap-2 flex-wrap">
+                  <span className="font-mono text-[11px] text-ink-soft">
+                    {p.tech.slice(0, 3).join(' · ')}
+                  </span>
+                  <span className="text-ink-soft group-hover:text-accent transition-colors text-xs">
+                    ↗
+                  </span>
                 </div>
-
-                <div className="flex items-center justify-between font-mono text-[11px]">
-                  <span className="text-outline truncate pr-2">{p.repoSlug}</span>
-                  <a
-                    href={p.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:text-secondary underline decoration-secondary underline-offset-4 whitespace-nowrap"
-                  >
-                    Source →
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
+              </a>
+            ))}
+          </div>
         </div>
-
-        <div className="pt-4">
-          <a
-            href={`${GH}?tab=repositories`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-surface-container-low border border-surface-container-highest hover:border-outline rounded font-mono text-[12px] text-primary hover:text-secondary transition-colors"
-          >
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z" />
-            </svg>
-            <span>See all 55 repos on GitHub →</span>
-          </a>
-        </div>
-      </div>
+      )}
     </section>
   );
 }

@@ -89,14 +89,14 @@ export default function ScrollToTop() {
       type="button"
       onClick={scrollToTop}
       aria-label="Scroll to top"
-      className={`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-50 flex items-center gap-1.5 px-3 py-2 bg-surface/95 backdrop-blur-sm border border-surface-container-highest hover:border-secondary text-primary font-mono text-[11px] tracking-[0.06em] rounded shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer group ${
+      className={`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-50 flex items-center gap-1.5 px-3.5 py-2 bg-paper-elevated/95 backdrop-blur-sm border border-rule-strong hover:border-accent text-ink text-xs font-medium rounded-full shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer group ${
         isVisible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-4 pointer-events-none'
       }`}
     >
       <svg
-        className="w-3.5 h-3.5 text-secondary group-hover:-translate-y-0.5 transition-transform duration-200"
+        className="w-3.5 h-3.5 text-accent group-hover:-translate-y-0.5 transition-transform duration-200"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"
@@ -104,7 +104,7 @@ export default function ScrollToTop() {
       >
         <path strokeLinecap="round" strokeLinejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
       </svg>
-      <span className="font-semibold">TOP</span>
+      <span>Top</span>
     </button>
   );
 }
