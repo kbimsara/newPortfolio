@@ -52,7 +52,7 @@ export default function Experience() {
             Experience
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.1] text-ink">
-            Where I&apos;ve worked.
+            DevOps and software engineering experience.
           </h2>
         </div>
         <p className="font-mono text-xs text-ink-soft">

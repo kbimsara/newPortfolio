@@ -323,6 +323,7 @@ export default function Projects() {
                         href={p.github}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`View ${p.title} source code on GitHub`}
                         className="text-ink hover:text-accent underline decoration-rule-strong hover:decoration-accent underline-offset-4 transition-colors"
                       >
                         GitHub Repo ↗
@@ -332,6 +333,7 @@ export default function Projects() {
                           href={p.link}
                           target="_blank"
                           rel="noopener noreferrer"
+                          aria-label={`Open live ${p.title} web application`}
                           className="text-accent hover:text-ink underline decoration-accent/50 underline-offset-4 transition-colors"
                         >
                           Live Site ↗

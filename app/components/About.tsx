@@ -19,7 +19,7 @@ export default function About() {
             <div className="w-24 h-24 sm:w-28 sm:h-28 overflow-hidden rounded-2xl border border-rule bg-paper-subtle relative flex-shrink-0">
               <Image
                 src="/b&w.png"
-                alt="Kavindu Bimsara"
+                alt="Kavindu Bimsara, Associate DevOps Engineer and Software Engineer in Sri Lanka"
                 fill
                 sizes="112px"
                 className="object-cover object-top grayscale contrast-[1.04]"
@@ -69,9 +69,11 @@ export default function About() {
               and dependable.
             </p>
             <p>
-              Day to day, I work with Docker, Kubernetes on Google Cloud, Terraform, GitHub Actions,
-              Jenkins, Prometheus, and Grafana. Outside of infrastructure, I still love building
-              products end-to-end with Next.js, TypeScript, Node.js, and Python FastAPI.
+              Based in <span className="text-ink font-medium">Kalutara, Sri Lanka</span>, I work
+              day to day with Docker, Kubernetes on Google Cloud (GCP), AWS, Terraform IaC, GitHub
+              Actions, Jenkins, Prometheus, and Grafana. Outside of cloud infrastructure, I build
+              full-stack web applications with Next.js, React, TypeScript, Node.js, and Python
+              FastAPI for local and remote engineering teams.
             </p>
           </div>
         </div>

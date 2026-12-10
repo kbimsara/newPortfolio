@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     template: "%s · Kavindu Bimsara",
   },
   description:
-    "Portfolio of Kavindu Bimsara, Associate DevOps Engineer at Behaviol and Software Engineering undergraduate at SLTC. Building cloud infrastructure with Kubernetes, Terraform, GCP & AWS, and full-stack software with Next.js and TypeScript.",
+    "Kavindu Bimsara is an Associate DevOps & Software Engineer in Sri Lanka specializing in Kubernetes, Terraform (GCP & AWS), CI/CD, and Next.js full-stack apps.",
   keywords: [
     "Kavindu Bimsara",
     "DevOps Engineer",
@@ -78,11 +78,11 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "/",
+    url: siteUrl,
     siteName: "Kavindu Bimsara",
     title: "Kavindu Bimsara | DevOps & Software Engineer",
     description:
-      "Associate DevOps Engineer & Software Engineer building cloud infrastructure (GCP, AWS, Kubernetes, Terraform) and full-stack web applications.",
+      "Associate DevOps & Software Engineer in Sri Lanka building Kubernetes & Terraform cloud infrastructure (GCP, AWS), CI/CD pipelines, and Next.js apps.",
     images: [
       {
         url: "/b&w.png",
@@ -97,7 +97,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Kavindu Bimsara | DevOps & Software Engineer",
     description:
-      "Associate DevOps Engineer & Software Engineer specializing in GCP, AWS, Kubernetes, Terraform, and full-stack Next.js applications.",
+      "Associate DevOps & Software Engineer in Sri Lanka specializing in Kubernetes, Terraform (GCP & AWS), CI/CD automation, and Next.js full-stack apps.",
     images: ["/b&w.png"],
     creator: "@kbimsara",
   },

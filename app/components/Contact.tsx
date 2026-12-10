@@ -53,7 +53,7 @@ export default function Contact() {
               Contact
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.1] text-ink">
-              Let&apos;s build something together.
+              Get in touch for DevOps or software engineering roles.
             </h2>
           </div>
 

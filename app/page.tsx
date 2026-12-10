@@ -33,8 +33,10 @@ export default function Home() {
                 </h1>
 
                 <p className="text-[15px] sm:text-[16px] leading-relaxed text-ink-muted max-w-xl">
-                  From writing full-stack applications to provisioning the Kubernetes clusters,
-                  Terraform modules, and CI/CD pipelines behind them.
+                  I&apos;m <strong className="font-medium text-ink">Kavindu Bimsara</strong>, an
+                  Associate DevOps Engineer and Software Engineer in Sri Lanka. I build full-stack
+                  Next.js and TypeScript applications alongside the Kubernetes clusters, Terraform
+                  cloud infrastructure on GCP and AWS, and CI/CD pipelines behind them.
                 </p>
               </div>
 

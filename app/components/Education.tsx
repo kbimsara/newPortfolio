@@ -36,7 +36,7 @@ export default function Education() {
             Education
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl leading-[1.1] text-ink">
-            Academic background &amp; training.
+            Software engineering education and certifications.
           </h2>
           <p className="text-sm leading-relaxed text-ink-muted">
             Also participated as a developer in{' '}

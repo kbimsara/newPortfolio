@@ -92,7 +92,7 @@ export default function Skills() {
             Craft &amp; Stack
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.1] text-ink">
-            How I build and ship software.
+            Cloud infrastructure, DevOps automation, and full-stack software.
           </h2>
         </div>
         <p className="font-mono text-xs text-ink-soft">
