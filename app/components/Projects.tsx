@@ -359,15 +359,15 @@ export default function Projects() {
       {/* Archive List */}
       {archive.length > 0 && (
         <div className="glass-card rounded-3xl p-6 sm:p-8">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-mono text-xs uppercase tracking-wider text-ink-soft">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 mb-4">
+            <h3 className="font-mono text-xs uppercase tracking-wider text-ink-soft whitespace-nowrap">
               More repositories ({archive.length})
             </h3>
             <a
               href={`${GH}?tab=repositories`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-medium text-ink-muted hover:text-accent transition-colors"
+              className="text-xs font-medium text-ink-muted hover:text-accent transition-colors whitespace-nowrap"
             >
               Browse all 55 on GitHub ↗
             </a>
@@ -391,11 +391,11 @@ export default function Projects() {
                 <p className="md:col-span-5 text-sm text-ink-muted leading-relaxed">
                   {p.description}
                 </p>
-                <div className="md:col-span-3 flex items-center md:justify-end gap-2 flex-wrap">
-                  <span className="font-mono text-[11px] text-ink-soft">
+                <div className="md:col-span-3 flex items-center md:justify-end gap-2.5 min-w-0">
+                  <span className="font-mono text-[11px] text-ink-soft truncate">
                     {p.tech.slice(0, 3).join(' · ')}
                   </span>
-                  <span className="text-ink-soft group-hover:text-accent transition-colors text-xs">
+                  <span className="text-ink-soft group-hover:text-accent transition-colors text-xs flex-shrink-0">
                     ↗
                   </span>
                 </div>

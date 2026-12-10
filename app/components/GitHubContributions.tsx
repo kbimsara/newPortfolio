@@ -153,84 +153,91 @@ export default function GitHubContributions() {
         {loading ? (
           <div className="h-[132px] rounded-2xl bg-paper/35 border border-rule animate-pulse" />
         ) : data && weeks.length > 0 ? (
-          <div className="rounded-2xl border border-rule bg-paper/35 p-4 sm:p-5 overflow-x-auto">
-            <div className="min-w-[680px]">
-              {/* Month labels row */}
-              <div className="flex pl-9 mb-2 text-[11px] font-mono text-ink-soft relative h-4">
-                {months.map((m) => (
-                  <span
-                    key={`${m.label}-${m.col}`}
-                    style={{ left: `${(m.col / weeks.length) * 100}%` }}
-                    className="absolute top-0"
+          <div className="rounded-2xl border border-rule bg-paper/45 p-4 sm:p-5">
+            {/* Horizontally scrollable grid only */}
+            <div className="overflow-x-auto pb-2">
+              <div className="min-w-[680px]">
+                {/* Month labels aligned strictly with the week grid columns */}
+                <div className="flex items-center gap-2 mb-2 text-[11px] font-mono text-ink-soft">
+                  <div className="w-7 flex-shrink-0" aria-hidden="true" />
+                  <div className="flex-1 relative h-4">
+                    {months.map((m) => (
+                      <span
+                        key={`${m.label}-${m.col}`}
+                        style={{ left: `${(m.col / weeks.length) * 100}%` }}
+                        className="absolute top-0 whitespace-nowrap"
+                      >
+                        {m.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Day labels + Grid */}
+                <div className="flex items-stretch gap-2">
+                  {/* Weekday labels */}
+                  <div className="w-7 flex-shrink-0 flex flex-col justify-between py-[2px] text-[10px] font-mono text-ink-soft select-none">
+                    <span className="h-3 leading-3 opacity-0">Sun</span>
+                    <span className="h-3 leading-3">Mon</span>
+                    <span className="h-3 leading-3 opacity-0">Tue</span>
+                    <span className="h-3 leading-3">Wed</span>
+                    <span className="h-3 leading-3 opacity-0">Thu</span>
+                    <span className="h-3 leading-3">Fri</span>
+                    <span className="h-3 leading-3 opacity-0">Sat</span>
+                  </div>
+
+                  {/* 52/53 week columns */}
+                  <div
+                    className="flex-1 grid gap-[3px]"
+                    style={{
+                      gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
+                    }}
+                    onMouseLeave={() => setHovered(null)}
                   >
-                    {m.label}
-                  </span>
+                    {weeks.map((week, wIdx) => (
+                      <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
+                        {week.map((day, dIdx) =>
+                          day ? (
+                            <button
+                              key={day.date}
+                              type="button"
+                              onClick={() => setHovered(day)}
+                              onMouseEnter={() => setHovered(day)}
+                              onFocus={() => setHovered(day)}
+                              aria-label={`${day.count} contributions on ${formatDateLabel(day.date)}`}
+                              className={`aspect-square w-full rounded-[3px] transition-transform duration-100 hover:scale-125 focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer ${LEVEL_CLASSES[day.level]}`}
+                            />
+                          ) : (
+                            <span
+                              key={`empty-${wIdx}-${dIdx}`}
+                              className="aspect-square w-full rounded-[3px]"
+                            />
+                          )
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom legend & readout pinned outside horizontal scroll */}
+            <div className="mt-3 pt-3 border-t border-rule/70 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-ink-soft">
+              <span className="min-w-0">
+                {hovered
+                  ? `${hovered.count} ${hovered.count === 1 ? 'contribution' : 'contributions'} on ${formatDateLabel(hovered.date)}`
+                  : 'Select or hover a day to inspect activity'}
+              </span>
+
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <span>Less</span>
+                {([0, 1, 2, 3, 4] as const).map((lvl) => (
+                  <span
+                    key={lvl}
+                    className={`inline-block w-3 h-3 rounded-[3px] ${LEVEL_CLASSES[lvl]}`}
+                  />
                 ))}
-              </div>
-
-              {/* Day labels + Grid */}
-              <div className="flex items-stretch gap-2">
-                {/* Weekday labels */}
-                <div className="w-7 flex flex-col justify-between py-[2px] text-[10px] font-mono text-ink-soft select-none">
-                  <span className="h-3 leading-3 opacity-0">Sun</span>
-                  <span className="h-3 leading-3">Mon</span>
-                  <span className="h-3 leading-3 opacity-0">Tue</span>
-                  <span className="h-3 leading-3">Wed</span>
-                  <span className="h-3 leading-3 opacity-0">Thu</span>
-                  <span className="h-3 leading-3">Fri</span>
-                  <span className="h-3 leading-3 opacity-0">Sat</span>
-                </div>
-
-                {/* 52/53 week columns */}
-                <div
-                  className="flex-1 grid gap-[3px]"
-                  style={{
-                    gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
-                  }}
-                  onMouseLeave={() => setHovered(null)}
-                >
-                  {weeks.map((week, wIdx) => (
-                    <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
-                      {week.map((day, dIdx) =>
-                        day ? (
-                          <button
-                            key={day.date}
-                            type="button"
-                            onMouseEnter={() => setHovered(day)}
-                            onFocus={() => setHovered(day)}
-                            aria-label={`${day.count} contributions on ${formatDateLabel(day.date)}`}
-                            className={`aspect-square w-full rounded-[3px] transition-transform duration-100 hover:scale-125 focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer ${LEVEL_CLASSES[day.level]}`}
-                          />
-                        ) : (
-                          <span
-                            key={`empty-${wIdx}-${dIdx}`}
-                            className="aspect-square w-full rounded-[3px]"
-                          />
-                        )
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Bottom legend & hover readout */}
-              <div className="mt-4 pt-3 border-t border-rule/70 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-ink-soft">
-                <span>
-                  {hovered
-                    ? `${hovered.count} ${hovered.count === 1 ? 'contribution' : 'contributions'} on ${formatDateLabel(hovered.date)}`
-                    : 'Hover a day to inspect contribution activity'}
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <span>Less</span>
-                  {([0, 1, 2, 3, 4] as const).map((lvl) => (
-                    <span
-                      key={lvl}
-                      className={`inline-block w-3 h-3 rounded-[3px] ${LEVEL_CLASSES[lvl]}`}
-                    />
-                  ))}
-                  <span>More</span>
-                </div>
+                <span>More</span>
               </div>
             </div>
           </div>

@@ -4,46 +4,61 @@ import Image from 'next/image';
 
 const FACTS = [
   { label: 'Based in', value: 'Kalutara, Sri Lanka' },
-  { label: 'Current Role', value: 'Associate DevOps Engineer, Behaviol' },
-  { label: 'Studying', value: 'B.Sc. (Hons) Software Engineering, SLTC' },
-  { label: 'Availability', value: 'Open to remote & engineering roles' },
+  { label: 'Current Role', value: 'Associate DevOps, Behaviol' },
+  { label: 'Studying', value: 'B.Sc. (Hons) SE, SLTC' },
+  { label: 'Focus', value: 'Cloud IaC & Full-Stack' },
 ];
 
 export default function About() {
   return (
     <section id="about" className="py-16 md:py-24">
-      <div className="glass-card rounded-3xl p-6 sm:p-8 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        {/* Portrait Column */}
-        <div className="lg:col-span-3 flex flex-col items-start lg:items-center">
-          <div className="w-40 sm:w-48">
-            <div className="aspect-square w-full overflow-hidden rounded-2xl border border-rule bg-paper-subtle relative">
+      <div className="glass-card rounded-3xl p-6 sm:p-8 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* Left Column: Compact Portrait + Quick Facts */}
+        <div className="lg:col-span-4 flex flex-col gap-6">
+          <div className="flex items-center gap-4">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 overflow-hidden rounded-2xl border border-rule bg-paper-subtle relative flex-shrink-0">
               <Image
                 src="/b&w.png"
                 alt="Kavindu Bimsara"
                 fill
-                sizes="192px"
+                sizes="112px"
                 className="object-cover object-top grayscale contrast-[1.04]"
               />
             </div>
-            <p className="mt-2.5 font-mono text-[11px] text-ink-soft flex items-center justify-between">
-              <span>Kavindu Bimsara</span>
-              <span>LK</span>
-            </p>
+            <div className="space-y-1">
+              <p className="font-serif text-xl text-ink leading-tight">
+                Kavindu Bimsara
+              </p>
+              <p className="font-mono text-[11px] text-ink-soft">
+                DevOps &amp; Software Engineer
+              </p>
+            </div>
           </div>
+
+          <dl className="grid grid-cols-2 lg:grid-cols-1 gap-3.5 pt-4 border-t border-rule">
+            {FACTS.map((f) => (
+              <div key={f.label} className="space-y-0.5">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+                  {f.label}
+                </dt>
+                <dd className="text-sm font-medium text-ink">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        {/* Story Column */}
-        <div className="lg:col-span-9 space-y-6">
+        {/* Right Column: Story */}
+        <div className="lg:col-span-8 space-y-5">
           <div>
             <p className="font-mono text-xs text-accent tracking-wide uppercase mb-2">
               About
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.1] text-ink">
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.6rem] leading-[1.1] text-ink">
               An engineer who cares about both the code and where it runs.
             </h2>
           </div>
 
-          <div className="space-y-4 text-[16px] leading-relaxed text-ink-muted">
+          <div className="space-y-4 text-[15px] sm:text-[16px] leading-relaxed text-ink-muted">
             <p>
               I&apos;m an Associate DevOps Engineer at{' '}
               <span className="text-ink font-medium">Behaviol Pty Ltd</span> and a Software
@@ -59,18 +74,6 @@ export default function About() {
               products end-to-end with Next.js, TypeScript, Node.js, and Python FastAPI.
             </p>
           </div>
-
-          {/* Quick Facts */}
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-rule">
-            {FACTS.map((f) => (
-              <div key={f.label} className="space-y-0.5">
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">
-                  {f.label}
-                </dt>
-                <dd className="text-sm font-medium text-ink">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </div>
     </section>

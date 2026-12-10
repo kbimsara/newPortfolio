@@ -17,7 +17,6 @@ export default function Home() {
       <SpaceStationWrapper />
 
       <div className="relative z-10">
-        <ScrollToTop />
         <Navbar />
 
         <main
@@ -142,6 +141,7 @@ export default function Home() {
           </div>
         </footer>
       </div>
+      <ScrollToTop />
     </div>
   );
 }

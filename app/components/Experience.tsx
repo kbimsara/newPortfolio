@@ -46,13 +46,18 @@ const EXPERIENCES = [
 export default function Experience() {
   return (
     <section id="experience" className="py-16 md:py-24">
-      <div className="max-w-xl mb-8 glass-card rounded-3xl p-6 sm:p-8">
-        <p className="font-mono text-xs text-accent tracking-wide uppercase mb-2">
-          Experience
+      <div className="w-full mb-8 glass-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="max-w-xl">
+          <p className="font-mono text-xs text-accent tracking-wide uppercase mb-2">
+            Experience
+          </p>
+          <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.1] text-ink">
+            Where I&apos;ve worked.
+          </h2>
+        </div>
+        <p className="font-mono text-xs text-ink-soft">
+          Behaviol Pty Ltd · Mahapola Academy
         </p>
-        <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.1] text-ink">
-          Where I&apos;ve worked.
-        </h2>
       </div>
 
       <div className="space-y-5">

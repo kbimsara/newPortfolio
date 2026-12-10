@@ -457,6 +457,11 @@ export default function SpaceStation() {
           />
         </Canvas>
       </Suspense>
+
+      {/* Soft light-mode veil so dark typography always stays crisp over the 3D hull */}
+      {!isDark && (
+        <div className="absolute inset-0 bg-paper/45 pointer-events-none" />
+      )}
     </div>
   );
 }
