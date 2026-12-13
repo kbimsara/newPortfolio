@@ -115,7 +115,7 @@ export default function Home() {
         </main>
 
         {/* ── Footer ──────────────────────────────────────────────────────── */}
-        <footer className="mt-10 border-t border-rule bg-paper/55 backdrop-blur-md">
+        <footer className="mt-10 border-t border-rule bg-paper/90 md:bg-paper/55 md:backdrop-blur-md">
           <div className="max-w-[1180px] mx-auto px-5 sm:px-8 md:px-12 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-ink-soft">
             <div className="flex items-center gap-3">
               <span className="font-serif text-base text-ink">Kavindu Bimsara</span>

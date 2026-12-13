@@ -1,11 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 
 interface ContributionDay {
   date: string;
   count: number;
   level: 0 | 1 | 2 | 3 | 4;
+}
+
+interface FormattedDay extends ContributionDay {
+  idx: number;
+  formattedDate: string;
 }
 
 interface ContributionsData {
@@ -50,18 +55,30 @@ function formatDateLabel(isoDate: string): string {
 }
 
 function buildWeeks(days: ContributionDay[]) {
-  if (days.length === 0) return { weeks: [] as (ContributionDay | null)[][], months: [] as { label: string; col: number }[] };
+  if (days.length === 0) {
+    return {
+      weeks: [] as (FormattedDay | null)[][],
+      months: [] as { label: string; col: number }[],
+      formattedDays: [] as FormattedDay[],
+    };
+  }
+
+  const formattedDays: FormattedDay[] = days.map((day, idx) => ({
+    ...day,
+    idx,
+    formattedDate: formatDateLabel(day.date),
+  }));
 
   const firstParts = days[0].date.split('-').map(Number);
   const firstDate = new Date(Date.UTC(firstParts[0], firstParts[1] - 1, firstParts[2]));
   const startDow = firstDate.getUTCDay(); // 0 = Sun ... 6 = Sat
 
-  const padded: (ContributionDay | null)[] = [
+  const padded: (FormattedDay | null)[] = [
     ...Array.from({ length: startDow }, () => null),
-    ...days,
+    ...formattedDays,
   ];
 
-  const weeks: (ContributionDay | null)[][] = [];
+  const weeks: (FormattedDay | null)[][] = [];
   for (let i = 0; i < padded.length; i += 7) {
     const slice = padded.slice(i, i + 7);
     while (slice.length < 7) slice.push(null);
@@ -76,7 +93,6 @@ function buildWeeks(days: ContributionDay[]) {
     if (!firstValid) return;
     const monthIdx = Number(firstValid.date.split('-')[1]) - 1;
     if (monthIdx !== lastMonth) {
-      // Avoid overlapping labels on the very first partial week
       if (months.length === 0 || colIdx - months[months.length - 1].col >= 3) {
         months.push({ label: MONTH_NAMES[monthIdx] ?? '', col: colIdx });
       }
@@ -84,13 +100,106 @@ function buildWeeks(days: ContributionDay[]) {
     }
   });
 
-  return { weeks, months };
+  return { weeks, months, formattedDays };
 }
+
+const ContributionGrid = memo(function ContributionGrid({
+  weeks,
+  months,
+  onSelectIdx,
+  onClear,
+}: {
+  weeks: (FormattedDay | null)[][];
+  months: { label: string; col: number }[];
+  onSelectIdx: (idx: number) => void;
+  onClear: () => void;
+}) {
+  const handleEvent = useCallback(
+    (e: React.SyntheticEvent<HTMLDivElement>) => {
+      const target = (e.target as HTMLElement).closest<HTMLButtonElement>(
+        'button[data-day-idx]'
+      );
+      if (!target) return;
+      const idx = Number(target.dataset.dayIdx);
+      if (!Number.isNaN(idx)) onSelectIdx(idx);
+    },
+    [onSelectIdx]
+  );
+
+  return (
+    <div className="overflow-x-auto pb-2">
+      <div className="min-w-[680px]">
+        {/* Month labels aligned strictly with the week grid columns */}
+        <div className="flex items-center gap-2 mb-2 text-[11px] font-mono text-ink-soft">
+          <div className="w-7 flex-shrink-0" aria-hidden="true" />
+          <div className="flex-1 relative h-4">
+            {months.map((m) => (
+              <span
+                key={`${m.label}-${m.col}`}
+                style={{ left: `${(m.col / weeks.length) * 100}%` }}
+                className="absolute top-0 whitespace-nowrap"
+              >
+                {m.label}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Day labels + Grid */}
+        <div className="flex items-stretch gap-2">
+          {/* Weekday labels */}
+          <div className="w-7 flex-shrink-0 flex flex-col justify-between py-[2px] text-[10px] font-mono text-ink-soft select-none">
+            <span className="h-3 leading-3 opacity-0">Sun</span>
+            <span className="h-3 leading-3">Mon</span>
+            <span className="h-3 leading-3 opacity-0">Tue</span>
+            <span className="h-3 leading-3">Wed</span>
+            <span className="h-3 leading-3 opacity-0">Thu</span>
+            <span className="h-3 leading-3">Fri</span>
+            <span className="h-3 leading-3 opacity-0">Sat</span>
+          </div>
+
+          {/* 52/53 week columns with delegated pointer/focus handling */}
+          <div
+            className="flex-1 grid gap-[3px]"
+            style={{
+              gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
+            }}
+            onClick={handleEvent}
+            onMouseOver={handleEvent}
+            onFocus={handleEvent}
+            onMouseLeave={onClear}
+          >
+            {weeks.map((week, wIdx) => (
+              <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
+                {week.map((day, dIdx) =>
+                  day ? (
+                    <button
+                      key={day.date}
+                      type="button"
+                      data-day-idx={day.idx}
+                      aria-label={`${day.count} contributions on ${day.formattedDate}`}
+                      className={`aspect-square w-full rounded-[3px] md:transition-transform md:duration-100 md:hover:scale-125 focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer ${LEVEL_CLASSES[day.level]}`}
+                    />
+                  ) : (
+                    <span
+                      key={`empty-${wIdx}-${dIdx}`}
+                      className="aspect-square w-full rounded-[3px]"
+                    />
+                  )
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
 
 export default function GitHubContributions() {
   const [data, setData] = useState<ContributionsData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [hovered, setHovered] = useState<ContributionDay | null>(null);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -116,10 +225,13 @@ export default function GitHubContributions() {
     };
   }, []);
 
-  const { weeks, months } = useMemo(
+  const { weeks, months, formattedDays } = useMemo(
     () => buildWeeks(data?.days ?? []),
     [data?.days]
   );
+
+  const handleClear = useCallback(() => setHoveredIdx(null), []);
+  const hovered = hoveredIdx !== null ? formattedDays[hoveredIdx] ?? null : null;
 
   return (
     <section id="contributions" className="pb-12 md:pb-16">
@@ -154,78 +266,18 @@ export default function GitHubContributions() {
           <div className="h-[132px] rounded-2xl bg-paper/35 border border-rule animate-pulse" />
         ) : data && weeks.length > 0 ? (
           <div className="rounded-2xl border border-rule bg-paper/45 p-4 sm:p-5">
-            {/* Horizontally scrollable grid only */}
-            <div className="overflow-x-auto pb-2">
-              <div className="min-w-[680px]">
-                {/* Month labels aligned strictly with the week grid columns */}
-                <div className="flex items-center gap-2 mb-2 text-[11px] font-mono text-ink-soft">
-                  <div className="w-7 flex-shrink-0" aria-hidden="true" />
-                  <div className="flex-1 relative h-4">
-                    {months.map((m) => (
-                      <span
-                        key={`${m.label}-${m.col}`}
-                        style={{ left: `${(m.col / weeks.length) * 100}%` }}
-                        className="absolute top-0 whitespace-nowrap"
-                      >
-                        {m.label}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Day labels + Grid */}
-                <div className="flex items-stretch gap-2">
-                  {/* Weekday labels */}
-                  <div className="w-7 flex-shrink-0 flex flex-col justify-between py-[2px] text-[10px] font-mono text-ink-soft select-none">
-                    <span className="h-3 leading-3 opacity-0">Sun</span>
-                    <span className="h-3 leading-3">Mon</span>
-                    <span className="h-3 leading-3 opacity-0">Tue</span>
-                    <span className="h-3 leading-3">Wed</span>
-                    <span className="h-3 leading-3 opacity-0">Thu</span>
-                    <span className="h-3 leading-3">Fri</span>
-                    <span className="h-3 leading-3 opacity-0">Sat</span>
-                  </div>
-
-                  {/* 52/53 week columns */}
-                  <div
-                    className="flex-1 grid gap-[3px]"
-                    style={{
-                      gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
-                    }}
-                    onMouseLeave={() => setHovered(null)}
-                  >
-                    {weeks.map((week, wIdx) => (
-                      <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
-                        {week.map((day, dIdx) =>
-                          day ? (
-                            <button
-                              key={day.date}
-                              type="button"
-                              onClick={() => setHovered(day)}
-                              onMouseEnter={() => setHovered(day)}
-                              onFocus={() => setHovered(day)}
-                              aria-label={`${day.count} contributions on ${formatDateLabel(day.date)}`}
-                              className={`aspect-square w-full rounded-[3px] transition-transform duration-100 hover:scale-125 focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer ${LEVEL_CLASSES[day.level]}`}
-                            />
-                          ) : (
-                            <span
-                              key={`empty-${wIdx}-${dIdx}`}
-                              className="aspect-square w-full rounded-[3px]"
-                            />
-                          )
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <ContributionGrid
+              weeks={weeks}
+              months={months}
+              onSelectIdx={setHoveredIdx}
+              onClear={handleClear}
+            />
 
             {/* Bottom legend & readout pinned outside horizontal scroll */}
             <div className="mt-3 pt-3 border-t border-rule/70 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-ink-soft">
               <span className="min-w-0">
                 {hovered
-                  ? `${hovered.count} ${hovered.count === 1 ? 'contribution' : 'contributions'} on ${formatDateLabel(hovered.date)}`
+                  ? `${hovered.count} ${hovered.count === 1 ? 'contribution' : 'contributions'} on ${hovered.formattedDate}`
                   : 'Select or hover a day to inspect activity'}
               </span>
 

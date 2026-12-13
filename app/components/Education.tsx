@@ -1,5 +1,3 @@
-'use client';
-
 const EDUCATION = [
   {
     degree: 'B.Sc. (Hons) in Software Engineering',

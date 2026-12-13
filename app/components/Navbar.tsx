@@ -34,7 +34,7 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="w-full bg-paper/55 backdrop-blur-md border-b border-rule sticky top-0 z-50">
+    <header className="w-full bg-paper/92 md:bg-paper/55 md:backdrop-blur-md border-b border-rule sticky top-0 z-50">
       <div className="max-w-[1180px] mx-auto px-5 sm:px-8 md:px-12 h-16 flex items-center justify-between gap-4">
         {/* Wordmark */}
         <a
@@ -102,7 +102,7 @@ export default function Navbar() {
       {menuOpen && (
         <div
           id="mobile-nav-drawer"
-          className="md:hidden glass-card border-t border-rule px-5 py-4 space-y-1"
+          className="md:hidden bg-paper-elevated/95 border-t border-rule px-5 py-4 space-y-1"
         >
           {links.map(({ label, href }) => (
             <a

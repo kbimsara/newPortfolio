@@ -1,5 +1,3 @@
-'use client';
-
 const EXPERIENCES = [
   {
     role: 'Associate DevOps Engineer',

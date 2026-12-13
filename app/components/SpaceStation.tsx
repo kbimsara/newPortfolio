@@ -1,11 +1,11 @@
 'use client';
 
-import { Suspense, useEffect, useRef, useSyncExternalStore } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { useGLTF, Environment, Center, Stars, Sparkles, Line } from '@react-three/drei';
+import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useGLTF, Environment, Center, Stars, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 
-// ── Theme Subscription ──────────────────────────────────────────────────────
+// ── Theme & Device Helpers ──────────────────────────────────────────────────
 
 function subscribeTheme(callback: () => void) {
   const observer = new MutationObserver((mutations) => {
@@ -28,7 +28,43 @@ function getServerIsDark(): boolean {
   return true;
 }
 
-// ── Distant Constellation Patterns ──────────────────────────────────────────
+function detectMobileViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia(
+    '(max-width: 767px), (hover: none) and (pointer: coarse)'
+  ).matches;
+}
+
+// ── Mobile Frame Rate Throttler ─────────────────────────────────────────────
+
+function MobileFrameDriver({ active, fps }: { active: boolean; fps: number }) {
+  const invalidate = useThree((s) => s.invalidate);
+
+  useEffect(() => {
+    if (!active) return;
+
+    let rafId = 0;
+    let lastTime = 0;
+    const minInterval = 1000 / fps;
+
+    const tick = (now: number) => {
+      if (now - lastTime >= minInterval) {
+        lastTime = now;
+        invalidate();
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    invalidate();
+    rafId = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(rafId);
+  }, [active, fps, invalidate]);
+
+  return null;
+}
+
+// ── Distant Constellation Patterns (Batched to 2 Draw Calls) ────────────────
 
 interface ConstellationDef {
   id: string;
@@ -41,7 +77,6 @@ interface ConstellationDef {
 
 const CONSTELLATIONS: ConstellationDef[] = [
   {
-    // Cassiopeia (W shape) - far upper right
     id: 'cassiopeia',
     position: [22, 14, -52],
     rotation: [0.08, -0.25, 0.12],
@@ -61,7 +96,6 @@ const CONSTELLATIONS: ConstellationDef[] = [
     ],
   },
   {
-    // Orion-inspired hourglass - far upper left
     id: 'orion',
     position: [-26, 11, -58],
     rotation: [0.05, 0.28, -0.08],
@@ -87,7 +121,6 @@ const CONSTELLATIONS: ConstellationDef[] = [
     ],
   },
   {
-    // Southern Cross (Crux) - far lower right
     id: 'crux',
     position: [20, -14, -54],
     rotation: [-0.08, -0.2, 0.18],
@@ -105,7 +138,6 @@ const CONSTELLATIONS: ConstellationDef[] = [
     ],
   },
   {
-    // Dipper arc - far lower left
     id: 'dipper',
     position: [-22, -13, -60],
     rotation: [-0.05, 0.22, 0.06],
@@ -132,40 +164,66 @@ const CONSTELLATIONS: ConstellationDef[] = [
 ];
 
 function DistantConstellations() {
+  const { lineGeo, starGeo } = useMemo(() => {
+    const linePositions: number[] = [];
+    const starPositions: number[] = [];
+    const matrix = new THREE.Matrix4();
+    const euler = new THREE.Euler();
+    const quat = new THREE.Quaternion();
+    const posVec = new THREE.Vector3();
+    const scaleVec = new THREE.Vector3();
+    const v = new THREE.Vector3();
+
+    for (const c of CONSTELLATIONS) {
+      euler.set(c.rotation[0], c.rotation[1], c.rotation[2]);
+      quat.setFromEuler(euler);
+      posVec.set(c.position[0], c.position[1], c.position[2]);
+      scaleVec.set(c.scale, c.scale, c.scale);
+      matrix.compose(posVec, quat, scaleVec);
+
+      const transformedStars = c.stars.map(([x, y, z]) => {
+        v.set(x, y, z).applyMatrix4(matrix);
+        starPositions.push(v.x, v.y, v.z);
+        return [v.x, v.y, v.z] as [number, number, number];
+      });
+
+      for (const [a, b] of c.edges) {
+        const pa = transformedStars[a];
+        const pb = transformedStars[b];
+        linePositions.push(pa[0], pa[1], pa[2], pb[0], pb[1], pb[2]);
+      }
+    }
+
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+
+    return { lineGeo: lg, starGeo: sg };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      lineGeo.dispose();
+      starGeo.dispose();
+    };
+  }, [lineGeo, starGeo]);
+
   return (
     <group>
-      {CONSTELLATIONS.map((c) => (
-        <group
-          key={c.id}
-          position={c.position}
-          rotation={c.rotation}
-          scale={c.scale}
-        >
-          {/* Delicate faint connecting lines */}
-          {c.edges.map(([a, b], idx) => (
-            <Line
-              key={idx}
-              points={[c.stars[a], c.stars[b]]}
-              color="#c9d6ea"
-              lineWidth={0.75}
-              transparent
-              opacity={0.18}
-            />
-          ))}
-
-          {/* Crisp pinpoint constellation stars */}
-          {c.stars.map((pos, idx) => (
-            <mesh key={idx} position={pos}>
-              <sphereGeometry args={[idx % 2 === 0 ? 0.11 : 0.085, 8, 8]} />
-              <meshBasicMaterial
-                color={idx % 3 === 0 ? '#f7e9d4' : '#dce7f7'}
-                transparent
-                opacity={0.85}
-              />
-            </mesh>
-          ))}
-        </group>
-      ))}
+      <lineSegments geometry={lineGeo}>
+        <lineBasicMaterial color="#c9d6ea" transparent opacity={0.18} />
+      </lineSegments>
+      <points geometry={starGeo}>
+        <pointsMaterial
+          color="#e8eef9"
+          size={0.34}
+          sizeAttenuation
+          transparent
+          opacity={0.85}
+        />
+      </points>
     </group>
   );
 }
@@ -220,9 +278,11 @@ function sampleKeyframes(progress: number) {
 function SpaceField({
   scrollRef,
   mouseRef,
+  isMobile,
 }: {
   scrollRef: React.RefObject<number>;
   mouseRef: React.RefObject<{ x: number; y: number }>;
+  isMobile: boolean;
 }) {
   const fieldRef = useRef<THREE.Group>(null);
 
@@ -252,29 +312,28 @@ function SpaceField({
 
   return (
     <group ref={fieldRef}>
-      {/* Subtle, sparse deep-space pinprick stars */}
       <Stars
         radius={115}
         depth={70}
-        count={1500}
+        count={isMobile ? 450 : 1500}
         factor={2.1}
         saturation={0.05}
         fade
         speed={0.25}
       />
 
-      {/* Far-away constellation star patterns */}
       <DistantConstellations />
 
-      {/* A few very faint drifting starlight specks */}
-      <Sparkles
-        count={40}
-        scale={[30, 20, 20]}
-        size={0.95}
-        speed={0.1}
-        opacity={0.32}
-        color="#f3e7d8"
-      />
+      {!isMobile && (
+        <Sparkles
+          count={40}
+          scale={[30, 20, 20]}
+          size={0.95}
+          speed={0.1}
+          opacity={0.32}
+          color="#f3e7d8"
+        />
+      )}
     </group>
   );
 }
@@ -367,14 +426,23 @@ function ReactiveStation({
 
 export default function SpaceStation() {
   const scrollRef = useRef(0);
+  const maxScrollRef = useRef(1);
   const mouseRef = useRef({ x: 0, y: 0 });
   const isDark = useSyncExternalStore(subscribeTheme, getIsDark, getServerIsDark);
+  const [isMobile] = useState(detectMobileViewport);
+  const [isTabVisible, setIsTabVisible] = useState(true);
 
   useEffect(() => {
+    const updateMaxScroll = () => {
+      maxScrollRef.current = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      scrollRef.current = window.scrollY / maxScrollRef.current;
+    };
+
     const updateScroll = () => {
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      scrollRef.current = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      scrollRef.current = window.scrollY / maxScrollRef.current;
     };
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -382,17 +450,35 @@ export default function SpaceStation() {
       mouseRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
     };
 
-    updateScroll();
+    const handleVisibility = () => {
+      setIsTabVisible(!document.hidden);
+    };
+
+    updateMaxScroll();
     window.addEventListener('scroll', updateScroll, { passive: true });
-    window.addEventListener('resize', updateScroll, { passive: true });
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('resize', updateMaxScroll, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    let resizeObserver: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updateMaxScroll);
+      resizeObserver.observe(document.documentElement);
+    }
+
+    if (!isMobile) {
+      window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    }
 
     return () => {
       window.removeEventListener('scroll', updateScroll);
-      window.removeEventListener('resize', updateScroll);
-      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('resize', updateMaxScroll);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      resizeObserver?.disconnect();
+      if (!isMobile) {
+        window.removeEventListener('pointermove', handlePointerMove);
+      }
     };
-  }, []);
+  }, [isMobile]);
 
   return (
     <div
@@ -414,17 +500,34 @@ export default function SpaceStation() {
 
       <Suspense fallback={null}>
         <Canvas
+          frameloop={!isTabVisible ? 'never' : isMobile ? 'demand' : 'always'}
           camera={{ position: [0, 1.1, 8.8], fov: 42 }}
           style={{ width: '100%', height: '100%' }}
-          dpr={[1, 1.5]}
-          gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+          dpr={isMobile ? 1 : [1, 1.5]}
+          gl={{
+            alpha: true,
+            antialias: !isMobile,
+            powerPreference: isMobile ? 'default' : 'high-performance',
+          }}
           performance={{ min: 0.5 }}
         >
+          {isMobile && <MobileFrameDriver active={isTabVisible} fps={30} />}
+
           {/* Real orbital lighting: crisp sunlight + faint cool earthshine */}
           <ambientLight
-            intensity={isDark ? 0.2 : 0.78}
+            intensity={isDark ? (isMobile ? 0.35 : 0.2) : isMobile ? 0.95 : 0.78}
             color={isDark ? '#d8e0ec' : '#fffaf2'}
           />
+
+          {isMobile && (
+            <hemisphereLight
+              args={[
+                isDark ? '#8bb0d8' : '#fffaf2',
+                isDark ? '#1a2030' : '#d9cfc0',
+                isDark ? 0.45 : 0.65,
+              ]}
+            />
+          )}
 
           {/* Primary solar key light */}
           <directionalLight
@@ -441,20 +544,30 @@ export default function SpaceStation() {
           />
 
           {/* Warm subtle bounce */}
-          <pointLight
-            position={[2, -6, 3]}
-            intensity={isDark ? 0.3 : 0.4}
-            color="#d98b62"
-          />
+          {!isMobile && (
+            <pointLight
+              position={[2, -6, 3]}
+              intensity={isDark ? 0.3 : 0.4}
+              color="#d98b62"
+            />
+          )}
 
-          {isDark && <SpaceField scrollRef={scrollRef} mouseRef={mouseRef} />}
+          {isDark && (
+            <SpaceField
+              scrollRef={scrollRef}
+              mouseRef={mouseRef}
+              isMobile={isMobile}
+            />
+          )}
 
           <ReactiveStation scrollRef={scrollRef} mouseRef={mouseRef} />
 
-          <Environment
-            preset={isDark ? 'night' : 'studio'}
-            environmentIntensity={isDark ? 0.3 : 0.55}
-          />
+          {!isMobile && (
+            <Environment
+              preset={isDark ? 'night' : 'studio'}
+              environmentIntensity={isDark ? 0.3 : 0.55}
+            />
+          )}
         </Canvas>
       </Suspense>
 
@@ -465,5 +578,3 @@ export default function SpaceStation() {
     </div>
   );
 }
-
-useGLTF.preload('/models/space_station_opt3.glb', '/draco/');

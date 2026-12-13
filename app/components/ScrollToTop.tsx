@@ -4,16 +4,17 @@ import { useState, useEffect, useRef } from 'react';
 
 export default function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false);
+  const visibleRef = useRef(false);
   const isScrollingToTop = useRef(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
-      if (isScrollingToTop.current) {
-        setIsVisible(false);
-        return;
+      const next = !isScrollingToTop.current && window.scrollY > 360;
+      if (next !== visibleRef.current) {
+        visibleRef.current = next;
+        setIsVisible(next);
       }
-      setIsVisible(window.scrollY > 360);
     };
 
     handleScroll();
@@ -32,6 +33,7 @@ export default function ScrollToTop() {
     e.stopPropagation();
 
     isScrollingToTop.current = true;
+    visibleRef.current = false;
     setIsVisible(false);
 
     if (timeoutRef.current) {
@@ -40,7 +42,9 @@ export default function ScrollToTop() {
 
     const done = () => {
       isScrollingToTop.current = false;
-      setIsVisible(window.scrollY > 360);
+      const next = window.scrollY > 360;
+      visibleRef.current = next;
+      setIsVisible(next);
     };
 
     const lenis = typeof window !== 'undefined' ? window.__lenis : undefined;
@@ -67,7 +71,7 @@ export default function ScrollToTop() {
       aria-label="Scroll to top"
       aria-hidden={!isVisible}
       tabIndex={isVisible ? 0 : -1}
-      className={`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[60] flex items-center gap-1.5 px-3.5 py-2 bg-paper-elevated/95 backdrop-blur-md border border-rule-strong hover:border-accent text-ink text-xs font-medium rounded-full shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer group ${
+      className={`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[60] flex items-center gap-1.5 px-3.5 py-2 bg-paper-elevated/95 md:backdrop-blur-md border border-rule-strong hover:border-accent text-ink text-xs font-medium rounded-full shadow-md hover:shadow-lg transition-[opacity,transform,border-color] duration-300 cursor-pointer group ${
         isVisible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-4 pointer-events-none'
