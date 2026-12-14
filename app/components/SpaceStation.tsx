@@ -267,11 +267,11 @@ interface Keyframe {
 }
 
 const KEYFRAMES: Keyframe[] = [
-  { t: 0.0, pos: [2.1, 0.15, 0.0], rot: [0.22, -0.45, 0.06], scale: 0.86 },
-  { t: 0.25, pos: [-1.85, -0.15, -0.5], rot: [0.42, 0.95, -0.08], scale: 0.78 },
-  { t: 0.5, pos: [1.55, 0.3, -0.25], rot: [-0.12, 2.35, 0.1], scale: 0.88 },
-  { t: 0.75, pos: [-1.35, 0.0, 0.35], rot: [0.28, 3.7, -0.06], scale: 0.82 },
-  { t: 1.0, pos: [0.95, -0.1, -0.15], rot: [0.16, 5.05, 0.04], scale: 0.9 },
+  { t: 0.0, pos: [1.45, 0.05, 0.0], rot: [0.22, -0.45, 0.06], scale: 0.8 },
+  { t: 0.25, pos: [-1.55, -0.15, -0.4], rot: [0.42, 0.95, -0.08], scale: 0.76 },
+  { t: 0.5, pos: [1.35, 0.2, -0.25], rot: [-0.12, 2.35, 0.1], scale: 0.82 },
+  { t: 0.75, pos: [-1.25, 0.0, 0.25], rot: [0.28, 3.7, -0.06], scale: 0.78 },
+  { t: 1.0, pos: [0.85, -0.1, -0.15], rot: [0.16, 5.05, 0.04], scale: 0.84 },
 ];
 
 function sampleKeyframes(progress: number) {
@@ -318,16 +318,17 @@ function SpaceField({
   const fieldRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
-    if (!fieldRef.current || reducedMotion) return;
+    if (!fieldRef.current) return;
     const dt = Math.min(delta, 0.05);
     const lerpFactor = 1 - Math.exp(-dt * 2.2);
+    const motionScale = reducedMotion ? 0.35 : 1;
 
     const targetRotY =
-      state.clock.elapsedTime * 0.005 +
+      state.clock.elapsedTime * 0.005 * motionScale +
       scrollRef.current * 0.35 +
-      mouseRef.current.x * 0.06;
+      mouseRef.current.x * 0.06 * motionScale;
     const targetRotX =
-      scrollRef.current * 0.14 - mouseRef.current.y * 0.05;
+      scrollRef.current * 0.14 - mouseRef.current.y * 0.05 * motionScale;
 
     fieldRef.current.rotation.y = THREE.MathUtils.lerp(
       fieldRef.current.rotation.y,
@@ -350,17 +351,17 @@ function SpaceField({
         factor={2.1}
         saturation={0.05}
         fade
-        speed={reducedMotion ? 0 : 0.25}
+        speed={reducedMotion ? 0.08 : 0.25}
       />
 
       <DistantConstellations />
 
-      {!isMobile && !reducedMotion && (
+      {!isMobile && (
         <Sparkles
           count={40}
           scale={[30, 20, 20]}
           size={0.95}
-          speed={0.1}
+          speed={reducedMotion ? 0.04 : 0.1}
           opacity={0.32}
           color="#f3e7d8"
         />
@@ -384,27 +385,13 @@ function ReactiveStation({
   const groupRef = useRef<THREE.Group>(null);
   const smoothScroll = useRef(0);
   const smoothMouse = useRef({ x: 0, y: 0 });
-  const invalidate = useThree((s) => s.invalidate);
-  const sizeWidth = useThree((s) => s.size.width);
-
-  useEffect(() => {
-    if (!reducedMotion || !groupRef.current) return;
-    const target = sampleKeyframes(0);
-    const isCompact = sizeWidth < 900;
-    const xMultiplier = isCompact ? 0.35 : 1;
-    const scaleMultiplier = isCompact ? 0.78 : 1;
-    const s = target.scale * scaleMultiplier;
-
-    groupRef.current.position.set(target.x * xMultiplier, target.y, target.z);
-    groupRef.current.rotation.set(target.rx, target.ry, target.rz);
-    groupRef.current.scale.set(s, s, s);
-    invalidate();
-  }, [reducedMotion, sizeWidth, invalidate, scene]);
 
   useFrame((state, delta) => {
-    if (reducedMotion) return;
     const dt = Math.min(delta, 0.05);
     const lerpFactor = 1 - Math.exp(-dt * 4.5);
+    const parallaxScale = reducedMotion ? 0.35 : 1;
+    const idleSpinSpeed = reducedMotion ? 0.025 : 0.07;
+    const idleBobAmplitude = reducedMotion ? 0 : 0.14;
 
     smoothScroll.current = THREE.MathUtils.lerp(
       smoothScroll.current,
@@ -424,25 +411,27 @@ function ReactiveStation({
 
     const target = sampleKeyframes(smoothScroll.current);
     const isCompact = state.size.width < 900;
-    const xMultiplier = isCompact ? 0.35 : 1;
-    const scaleMultiplier = isCompact ? 0.78 : 1;
+    const xMultiplier = isCompact ? 0.2 : 1;
+    const scaleMultiplier = isCompact ? 0.68 : 1;
     const idleTime = state.clock.elapsedTime;
 
     if (groupRef.current) {
       groupRef.current.position.x =
-        target.x * xMultiplier + smoothMouse.current.x * 0.45;
+        target.x * xMultiplier + smoothMouse.current.x * 0.45 * parallaxScale;
       groupRef.current.position.y =
         target.y +
-        Math.sin(idleTime * 0.65) * 0.14 +
-        smoothMouse.current.y * 0.28;
+        Math.sin(idleTime * 0.65) * idleBobAmplitude +
+        smoothMouse.current.y * 0.28 * parallaxScale;
       groupRef.current.position.z = target.z;
 
       groupRef.current.rotation.x =
-        target.rx - smoothMouse.current.y * 0.22;
+        target.rx - smoothMouse.current.y * 0.22 * parallaxScale;
       groupRef.current.rotation.y =
-        target.ry + idleTime * 0.07 + smoothMouse.current.x * 0.35;
+        target.ry +
+        idleTime * idleSpinSpeed +
+        smoothMouse.current.x * 0.35 * parallaxScale;
       groupRef.current.rotation.z =
-        target.rz + smoothMouse.current.x * 0.05;
+        target.rz + smoothMouse.current.x * 0.05 * parallaxScale;
 
       const s = target.scale * scaleMultiplier;
       groupRef.current.scale.set(s, s, s);
@@ -451,12 +440,12 @@ function ReactiveStation({
     // Subtle camera parallax for orbital depth
     const nextCamX = THREE.MathUtils.lerp(
       state.camera.position.x,
-      smoothMouse.current.x * 0.55,
+      smoothMouse.current.x * 0.55 * parallaxScale,
       lerpFactor
     );
     const nextCamY = THREE.MathUtils.lerp(
       state.camera.position.y,
-      1.1 + smoothMouse.current.y * 0.35,
+      1.1 + smoothMouse.current.y * 0.35 * parallaxScale,
       lerpFactor
     );
     state.camera.position.set(nextCamX, nextCamY, state.camera.position.z);
@@ -553,7 +542,7 @@ export default function SpaceStation({
       resizeObserver.observe(document.documentElement);
     }
 
-    if (!isMobile && !reducedMotion) {
+    if (!isMobile) {
       window.addEventListener('pointermove', handlePointerMove, { passive: true });
     }
 
@@ -562,11 +551,11 @@ export default function SpaceStation({
       window.removeEventListener('resize', updateMaxScroll);
       document.removeEventListener('visibilitychange', handleVisibility);
       resizeObserver?.disconnect();
-      if (!isMobile && !reducedMotion) {
+      if (!isMobile) {
         window.removeEventListener('pointermove', handlePointerMove);
       }
     };
-  }, [isMobile, reducedMotion]);
+  }, [isMobile]);
 
   return (
     <div
@@ -589,9 +578,7 @@ export default function SpaceStation({
       {!contextLost && (
         <CanvasErrorBoundary>
           <Canvas
-            frameloop={
-              !isTabVisible ? 'never' : reducedMotion || isMobile ? 'demand' : 'always'
-            }
+            frameloop={!isTabVisible ? 'never' : isMobile ? 'demand' : 'always'}
             camera={{ position: [0, 1.1, 8.8], fov: 42 }}
             style={{ width: '100%', height: '100%' }}
             dpr={isMobile ? 1 : [1, 1.5]}
@@ -608,8 +595,8 @@ export default function SpaceStation({
               });
             }}
           >
-            {isMobile && !reducedMotion && (
-              <MobileFrameDriver active={isTabVisible} fps={30} />
+            {isMobile && (
+              <MobileFrameDriver active={isTabVisible} fps={reducedMotion ? 20 : 30} />
             )}
 
             {/* Real orbital lighting: crisp sunlight + faint cool earthshine */}
