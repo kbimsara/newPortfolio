@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 const SpaceStation = dynamic(() => import('./SpaceStation'), { ssr: false });
 
@@ -9,16 +9,38 @@ interface NetworkInformation {
   saveData?: boolean;
 }
 
+// ── Motion & Network Guards ─────────────────────────────────────────────────
+
+function subscribeReducedMotion(callback: () => void) {
+  const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+  mql.addEventListener('change', callback);
+  return () => mql.removeEventListener('change', callback);
+}
+
+function getReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function getServerReducedMotion(): boolean {
+  return false;
+}
+
 function shouldSkipWebGL(): boolean {
   if (typeof window === 'undefined') return true;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
   const conn = (navigator as Navigator & { connection?: NetworkInformation }).connection;
   if (conn?.saveData) return true;
   return false;
 }
 
+// ── Wrapper Component ───────────────────────────────────────────────────────
+
 export default function SpaceStationWrapper() {
   const [ready, setReady] = useState(false);
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotion,
+    getServerReducedMotion
+  );
 
   useEffect(() => {
     if (shouldSkipWebGL()) return;
@@ -57,5 +79,5 @@ export default function SpaceStationWrapper() {
     );
   }
 
-  return <SpaceStation />;
+  return <SpaceStation reducedMotion={reducedMotion} />;
 }

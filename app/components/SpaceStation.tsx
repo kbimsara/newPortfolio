@@ -1,9 +1,38 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  Component,
+  ReactNode,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useGLTF, Environment, Center, Stars, Sparkles } from '@react-three/drei';
+import { useGLTF, Environment, Lightformer, Center, Stars, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
+
+useGLTF.preload('/models/space_station_opt3.glb', '/draco/');
+
+// ── Error Boundary ──────────────────────────────────────────────────────────
+
+class CanvasErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
 
 // ── Theme & Device Helpers ──────────────────────────────────────────────────
 
@@ -279,15 +308,17 @@ function SpaceField({
   scrollRef,
   mouseRef,
   isMobile,
+  reducedMotion,
 }: {
   scrollRef: React.RefObject<number>;
   mouseRef: React.RefObject<{ x: number; y: number }>;
   isMobile: boolean;
+  reducedMotion: boolean;
 }) {
   const fieldRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
-    if (!fieldRef.current) return;
+    if (!fieldRef.current || reducedMotion) return;
     const dt = Math.min(delta, 0.05);
     const lerpFactor = 1 - Math.exp(-dt * 2.2);
 
@@ -319,12 +350,12 @@ function SpaceField({
         factor={2.1}
         saturation={0.05}
         fade
-        speed={0.25}
+        speed={reducedMotion ? 0 : 0.25}
       />
 
       <DistantConstellations />
 
-      {!isMobile && (
+      {!isMobile && !reducedMotion && (
         <Sparkles
           count={40}
           scale={[30, 20, 20]}
@@ -343,16 +374,35 @@ function SpaceField({
 function ReactiveStation({
   scrollRef,
   mouseRef,
+  reducedMotion,
 }: {
   scrollRef: React.RefObject<number>;
   mouseRef: React.RefObject<{ x: number; y: number }>;
+  reducedMotion: boolean;
 }) {
   const { scene } = useGLTF('/models/space_station_opt3.glb', '/draco/');
   const groupRef = useRef<THREE.Group>(null);
   const smoothScroll = useRef(0);
   const smoothMouse = useRef({ x: 0, y: 0 });
+  const invalidate = useThree((s) => s.invalidate);
+  const sizeWidth = useThree((s) => s.size.width);
+
+  useEffect(() => {
+    if (!reducedMotion || !groupRef.current) return;
+    const target = sampleKeyframes(0);
+    const isCompact = sizeWidth < 900;
+    const xMultiplier = isCompact ? 0.35 : 1;
+    const scaleMultiplier = isCompact ? 0.78 : 1;
+    const s = target.scale * scaleMultiplier;
+
+    groupRef.current.position.set(target.x * xMultiplier, target.y, target.z);
+    groupRef.current.rotation.set(target.rx, target.ry, target.rz);
+    groupRef.current.scale.set(s, s, s);
+    invalidate();
+  }, [reducedMotion, sizeWidth, invalidate, scene]);
 
   useFrame((state, delta) => {
+    if (reducedMotion) return;
     const dt = Math.min(delta, 0.05);
     const lerpFactor = 1 - Math.exp(-dt * 4.5);
 
@@ -422,15 +472,53 @@ function ReactiveStation({
   );
 }
 
+// ── Procedural Studio/Night Environment (Zero External CDN Fetch) ───────────
+
+function OrbitalEnvironment({ isDark }: { isDark: boolean }) {
+  return (
+    <Environment resolution={128} environmentIntensity={isDark ? 0.35 : 0.55}>
+      <Lightformer
+        form="rect"
+        intensity={isDark ? 2.2 : 2.8}
+        color="#fff4e0"
+        position={[9, 7, 6]}
+        scale={[10, 6, 1]}
+        target={[0, 0, 0]}
+      />
+      <Lightformer
+        form="rect"
+        intensity={isDark ? 0.75 : 1.1}
+        color={isDark ? '#8bb0d8' : '#dce6f2'}
+        position={[-8, -3, -6]}
+        scale={[12, 8, 1]}
+        target={[0, 0, 0]}
+      />
+      <Lightformer
+        form="ring"
+        intensity={isDark ? 0.45 : 0.9}
+        color={isDark ? '#d98b62' : '#fffaf2'}
+        position={[0, 8, -4]}
+        scale={8}
+        target={[0, 0, 0]}
+      />
+    </Environment>
+  );
+}
+
 // ── Background Canvas Component ─────────────────────────────────────────────
 
-export default function SpaceStation() {
+export default function SpaceStation({
+  reducedMotion = false,
+}: {
+  reducedMotion?: boolean;
+}) {
   const scrollRef = useRef(0);
   const maxScrollRef = useRef(1);
   const mouseRef = useRef({ x: 0, y: 0 });
   const isDark = useSyncExternalStore(subscribeTheme, getIsDark, getServerIsDark);
   const [isMobile] = useState(detectMobileViewport);
   const [isTabVisible, setIsTabVisible] = useState(true);
+  const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
     const updateMaxScroll = () => {
@@ -465,7 +553,7 @@ export default function SpaceStation() {
       resizeObserver.observe(document.documentElement);
     }
 
-    if (!isMobile) {
+    if (!isMobile && !reducedMotion) {
       window.addEventListener('pointermove', handlePointerMove, { passive: true });
     }
 
@@ -474,11 +562,11 @@ export default function SpaceStation() {
       window.removeEventListener('resize', updateMaxScroll);
       document.removeEventListener('visibilitychange', handleVisibility);
       resizeObserver?.disconnect();
-      if (!isMobile) {
+      if (!isMobile && !reducedMotion) {
         window.removeEventListener('pointermove', handlePointerMove);
       }
     };
-  }, [isMobile]);
+  }, [isMobile, reducedMotion]);
 
   return (
     <div
@@ -498,78 +586,92 @@ export default function SpaceStation() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_32%,color-mix(in_srgb,var(--accent)_10%,transparent),transparent_60%)]" />
       )}
 
-      <Suspense fallback={null}>
-        <Canvas
-          frameloop={!isTabVisible ? 'never' : isMobile ? 'demand' : 'always'}
-          camera={{ position: [0, 1.1, 8.8], fov: 42 }}
-          style={{ width: '100%', height: '100%' }}
-          dpr={isMobile ? 1 : [1, 1.5]}
-          gl={{
-            alpha: true,
-            antialias: !isMobile,
-            powerPreference: isMobile ? 'default' : 'high-performance',
-          }}
-          performance={{ min: 0.5 }}
-        >
-          {isMobile && <MobileFrameDriver active={isTabVisible} fps={30} />}
+      {!contextLost && (
+        <CanvasErrorBoundary>
+          <Canvas
+            frameloop={
+              !isTabVisible ? 'never' : reducedMotion || isMobile ? 'demand' : 'always'
+            }
+            camera={{ position: [0, 1.1, 8.8], fov: 42 }}
+            style={{ width: '100%', height: '100%' }}
+            dpr={isMobile ? 1 : [1, 1.5]}
+            gl={{
+              alpha: true,
+              antialias: !isMobile,
+              powerPreference: isMobile ? 'default' : 'high-performance',
+            }}
+            performance={{ min: 0.5 }}
+            onCreated={({ gl }) => {
+              gl.domElement.addEventListener('webglcontextlost', (e) => {
+                e.preventDefault();
+                setContextLost(true);
+              });
+            }}
+          >
+            {isMobile && !reducedMotion && (
+              <MobileFrameDriver active={isTabVisible} fps={30} />
+            )}
 
-          {/* Real orbital lighting: crisp sunlight + faint cool earthshine */}
-          <ambientLight
-            intensity={isDark ? (isMobile ? 0.35 : 0.2) : isMobile ? 0.95 : 0.78}
-            color={isDark ? '#d8e0ec' : '#fffaf2'}
-          />
-
-          {isMobile && (
-            <hemisphereLight
-              args={[
-                isDark ? '#8bb0d8' : '#fffaf2',
-                isDark ? '#1a2030' : '#d9cfc0',
-                isDark ? 0.45 : 0.65,
-              ]}
+            {/* Real orbital lighting: crisp sunlight + faint cool earthshine */}
+            <ambientLight
+              intensity={isDark ? (isMobile ? 0.35 : 0.2) : isMobile ? 0.95 : 0.78}
+              color={isDark ? '#d8e0ec' : '#fffaf2'}
             />
-          )}
 
-          {/* Primary solar key light */}
-          <directionalLight
-            position={[9, 7, 6]}
-            intensity={isDark ? 2.5 : 2.0}
-            color="#fff4e0"
-          />
+            {isMobile && (
+              <hemisphereLight
+                args={[
+                  isDark ? '#8bb0d8' : '#fffaf2',
+                  isDark ? '#1a2030' : '#d9cfc0',
+                  isDark ? 0.45 : 0.65,
+                ]}
+              />
+            )}
 
-          {/* Subtle cool earthshine rim light */}
-          <directionalLight
-            position={[-8, -3, -6]}
-            intensity={isDark ? 0.65 : 0.75}
-            color={isDark ? '#8bb0d8' : '#dce6f2'}
-          />
-
-          {/* Warm subtle bounce */}
-          {!isMobile && (
-            <pointLight
-              position={[2, -6, 3]}
-              intensity={isDark ? 0.3 : 0.4}
-              color="#d98b62"
+            {/* Primary solar key light */}
+            <directionalLight
+              position={[9, 7, 6]}
+              intensity={isDark ? 2.5 : 2.0}
+              color="#fff4e0"
             />
-          )}
 
-          {isDark && (
-            <SpaceField
-              scrollRef={scrollRef}
-              mouseRef={mouseRef}
-              isMobile={isMobile}
+            {/* Subtle cool earthshine rim light */}
+            <directionalLight
+              position={[-8, -3, -6]}
+              intensity={isDark ? 0.65 : 0.75}
+              color={isDark ? '#8bb0d8' : '#dce6f2'}
             />
-          )}
 
-          <ReactiveStation scrollRef={scrollRef} mouseRef={mouseRef} />
+            {/* Warm subtle bounce */}
+            {!isMobile && (
+              <pointLight
+                position={[2, -6, 3]}
+                intensity={isDark ? 0.3 : 0.4}
+                color="#d98b62"
+              />
+            )}
 
-          {!isMobile && (
-            <Environment
-              preset={isDark ? 'night' : 'studio'}
-              environmentIntensity={isDark ? 0.3 : 0.55}
-            />
-          )}
-        </Canvas>
-      </Suspense>
+            {isDark && (
+              <SpaceField
+                scrollRef={scrollRef}
+                mouseRef={mouseRef}
+                isMobile={isMobile}
+                reducedMotion={reducedMotion}
+              />
+            )}
+
+            <Suspense fallback={null}>
+              <ReactiveStation
+                scrollRef={scrollRef}
+                mouseRef={mouseRef}
+                reducedMotion={reducedMotion}
+              />
+            </Suspense>
+
+            {!isMobile && <OrbitalEnvironment isDark={isDark} />}
+          </Canvas>
+        </CanvasErrorBoundary>
+      )}
 
       {/* Soft light-mode veil so dark typography always stays crisp over the 3D hull */}
       {!isDark && (
