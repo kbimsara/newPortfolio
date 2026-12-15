@@ -11,11 +11,10 @@ declare global {
 
 export default function SmoothScroll() {
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    // On touch/mobile devices or reduced-motion, rely on native hardware-accelerated scroll
-    if (prefersReduced || !isFinePointer) {
+    // On touch/mobile devices, rely on native hardware-accelerated momentum scroll
+    if (!isFinePointer) {
       return;
     }
 
@@ -31,7 +30,7 @@ export default function SmoothScroll() {
         const el = document.querySelector(href);
         if (el && lenisInstance) {
           e.preventDefault();
-          lenisInstance.scrollTo(el as HTMLElement, { offset: -20 });
+          lenisInstance.scrollTo(el as HTMLElement, { offset: -20, duration: 1.8 });
         }
       }
     };
@@ -40,7 +39,8 @@ export default function SmoothScroll() {
       if (cancelled) return;
 
       const lenis = new LenisCtor({
-        duration: 1.2,
+        duration: 1.8,
+        wheelMultiplier: 0.72,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
       });

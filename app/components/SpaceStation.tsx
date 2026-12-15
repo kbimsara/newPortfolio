@@ -320,7 +320,7 @@ function SpaceField({
   useFrame((state, delta) => {
     if (!fieldRef.current) return;
     const dt = Math.min(delta, 0.05);
-    const lerpFactor = 1 - Math.exp(-dt * 2.2);
+    const lerpFactor = 1 - Math.exp(-dt * 1.3);
     const motionScale = reducedMotion ? 0.35 : 1;
 
     const targetRotY =
@@ -388,7 +388,8 @@ function ReactiveStation({
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    const lerpFactor = 1 - Math.exp(-dt * 4.5);
+    const scrollLerp = 1 - Math.exp(-dt * 1.8);
+    const lerpFactor = 1 - Math.exp(-dt * 3.0);
     const parallaxScale = reducedMotion ? 0.35 : 1;
     const idleSpinSpeed = reducedMotion ? 0.025 : 0.07;
     const idleBobAmplitude = reducedMotion ? 0 : 0.14;
@@ -396,7 +397,7 @@ function ReactiveStation({
     smoothScroll.current = THREE.MathUtils.lerp(
       smoothScroll.current,
       scrollRef.current,
-      lerpFactor
+      scrollLerp
     );
     smoothMouse.current.x = THREE.MathUtils.lerp(
       smoothMouse.current.x,
