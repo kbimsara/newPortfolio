@@ -36,11 +36,13 @@ function shouldSkipWebGL(): boolean {
 
 // ── Constants ───────────────────────────────────────────────────────────────
 
-const DESKTOP_LOAD_DELAY_MS = 900;
-const MOBILE_LOAD_DELAY_MS = 2400;
+const DESKTOP_LOAD_DELAY_MS = 5500;
+const MOBILE_LOAD_DELAY_MS = 3500;
 const IDLE_CALLBACK_TIMEOUT_MS = 1000;
 const INTERACTION_EVENTS: (keyof WindowEventMap)[] = [
   'pointerdown',
+  'pointermove',
+  'wheel',
   'scroll',
   'keydown',
   'touchstart',

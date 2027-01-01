@@ -104,18 +104,20 @@ function buildWeeks(days: ContributionDay[]) {
 const ContributionGrid = memo(function ContributionGrid({
   weeks,
   months,
+  total,
   onSelectIdx,
   onClear,
 }: {
   weeks: (FormattedDay | null)[][];
   months: { label: string; col: number }[];
+  total: number;
   onSelectIdx: (idx: number) => void;
   onClear: () => void;
 }) {
   const handleEvent = useCallback(
     (e: React.SyntheticEvent<HTMLDivElement>) => {
-      const target = (e.target as HTMLElement).closest<HTMLButtonElement>(
-        'button[data-day-idx]'
+      const target = (e.target as HTMLElement).closest<HTMLElement>(
+        '[data-day-idx]'
       );
       if (!target) return;
       const idx = Number(target.dataset.dayIdx);
@@ -126,9 +128,13 @@ const ContributionGrid = memo(function ContributionGrid({
 
   return (
     <div className="overflow-x-auto pb-2">
-      <div className="min-w-[680px]">
-        <div className="flex items-center gap-2 mb-2 text-[11px] font-mono text-ink-soft">
-          <div className="w-7 flex-shrink-0" aria-hidden="true" />
+      <div
+        className="min-w-[680px]"
+        role="img"
+        aria-label={`GitHub contribution calendar for @kbimsara: ${total.toLocaleString()} contributions in the last year`}
+      >
+        <div className="flex items-center gap-2 mb-2 text-[11px] font-mono text-ink-soft" aria-hidden="true">
+          <div className="w-7 flex-shrink-0" />
           <div className="flex-1 relative h-4">
             {months.map((m) => (
               <span
@@ -143,7 +149,7 @@ const ContributionGrid = memo(function ContributionGrid({
         </div>
 
         <div className="flex items-stretch gap-2">
-          <div className="w-7 flex-shrink-0 flex flex-col justify-between py-[2px] text-[10px] font-mono text-ink-soft select-none">
+          <div className="w-7 flex-shrink-0 flex flex-col justify-between py-[2px] text-[10px] font-mono text-ink-soft select-none" aria-hidden="true">
             <span className="h-3 leading-3 opacity-0">Sun</span>
             <span className="h-3 leading-3">Mon</span>
             <span className="h-3 leading-3 opacity-0">Tue</span>
@@ -160,24 +166,22 @@ const ContributionGrid = memo(function ContributionGrid({
             }}
             onClick={handleEvent}
             onMouseOver={handleEvent}
-            onFocus={handleEvent}
             onMouseLeave={onClear}
           >
             {weeks.map((week, wIdx) => (
               <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
                 {week.map((day, dIdx) =>
                   day ? (
-                    <button
+                    <span
                       key={day.date}
-                      type="button"
                       data-day-idx={day.idx}
-                      aria-label={`${day.count} contributions on ${day.formattedDate}`}
-                      className={`aspect-square w-full rounded-[3px] md:transition-transform md:duration-100 md:hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer ${LEVEL_CLASSES[day.level]}`}
+                      title={`${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${day.formattedDate}`}
+                      className={`block aspect-square w-full rounded-[3px] md:transition-transform md:duration-100 md:hover:scale-125 cursor-pointer ${LEVEL_CLASSES[day.level]}`}
                     />
                   ) : (
                     <span
                       key={`empty-${wIdx}-${dIdx}`}
-                      className="aspect-square w-full rounded-[3px]"
+                      className="block aspect-square w-full rounded-[3px]"
                     />
                   )
                 )}
@@ -268,7 +272,7 @@ export default function GitHubContributions({
             href="https://github.com/kbimsara"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="View Kavindu Bimsara GitHub profile"
+            aria-label="@kbimsara GitHub profile"
             className="font-mono text-xs text-ink-muted hover:text-accent transition-colors rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
           >
             @kbimsara ↗
@@ -284,6 +288,7 @@ export default function GitHubContributions({
               <ContributionGrid
                 weeks={weeks}
                 months={months}
+                total={data.total}
                 onSelectIdx={setHoveredIdx}
                 onClear={handleClear}
               />

@@ -4,11 +4,11 @@
 
 ## Canonical Links
 
-- Portfolio: https://kbimsara.dev
-- GitHub: https://github.com/kbimsara
-- LinkedIn: https://linkedin.com/in/kavidu-bimsara
-- Email: info.kbimsara@gmail.com
-- Resume (PDF): https://kbimsara.dev/Kavindu%20Bimsara%20CV%20-%20DevOps%20%20acc.pdf
+- [Portfolio](https://kbimsara.dev): Official developer portfolio of Kavindu Bimsara (DevOps & Software Engineer)
+- [GitHub (@kbimsara)](https://github.com/kbimsara): Open-source repositories, cloud infrastructure modules, and full-stack projects
+- [LinkedIn](https://linkedin.com/in/kavidu-bimsara): Professional profile and work history
+- [Email](mailto:info.kbimsara@gmail.com): Direct contact email (info.kbimsara@gmail.com)
+- [Resume (PDF)](https://kbimsara.dev/Kavindu%20Bimsara%20CV%20-%20DevOps%20%20acc.pdf): Full DevOps & Software Engineering CV
 
 ## Core Capabilities
 
@@ -20,7 +20,7 @@
 ## Experience
 
 ### Associate DevOps Engineer — Behaviol Pty Ltd (May 2026 - Present)
-- Company URL: https://behaviol.com
+- Company: [Behaviol Pty Ltd](https://behaviol.com)
 - Summary: As Associate DevOps Engineer at Behaviol Pty Ltd, I lead day-to-day application containerization with Docker, declarative Google Cloud Platform (GCP) infrastructure provisioning using Terraform, and automated CI/CD delivery pipelines.
 - Tags: Docker, Kubernetes, GCP, Terraform, CI/CD
 
@@ -49,39 +49,39 @@
 - Description: Full-stack Next.js and React job aggregator backed by MongoDB. A dedicated background scraper worker on Oracle Cloud refreshes LinkedIn and major job board listings every 15 minutes into MongoDB, keeping the Vercel-hosted frontend fast and current.
 - Architecture: Split runtime architecture: the Next.js UI runs on Vercel while a scheduled background worker on Oracle Cloud executes scraping pipelines and writes normalized listings into MongoDB every 15 minutes.
 - Stack: Next.js, React, Tailwind CSS, Oracle Cloud, MongoDB, Vercel
-- Repository: https://github.com/kbimsara/JobScrapper
-- Live URL: https://job-scrapper-tau-nine.vercel.app/
+- Repository: [kbimsara/JobScrapper](https://github.com/kbimsara/JobScrapper)
+- Live URL: [JobScrapper Web App](https://job-scrapper-tau-nine.vercel.app/)
 
 ### Todo App Cloud Infrastructure (2026) — DevOps · IaC
 - Subtitle: Terraform and GCP automated delivery
 - Description: Declarative Google Cloud Platform (GCP) infrastructure provisioned with Terraform IaC for a containerized Next.js and MongoDB application. Docker images build and deploy automatically through GitHub Actions CI/CD pipelines with zero manual console steps.
 - Architecture: Terraform modules define GCP networking, compute, and deployment targets declaratively. Every repository push triggers Docker container builds and automated rollout through GitHub Actions.
 - Stack: Terraform, GCP, Docker, GitHub Actions, Next.js, MongoDB
-- Repository: https://github.com/kbimsara/todo_infrastructure
+- Repository: [kbimsara/todo_infrastructure](https://github.com/kbimsara/todo_infrastructure)
 
 ### Z-Score University Finder (2025) — Machine Learning · Web
 - Subtitle: ML-powered Sri Lankan university course recommender
 - Description: Machine learning web application recommending Sri Lankan state university courses from G.C.E. A/L Z-scores, academic streams, and districts. LightGBM regression and scikit-learn models run behind a Python FastAPI service connected to an instant-filter Next.js client.
 - Architecture: A Python FastAPI backend loads trained LightGBM and scikit-learn models to score course eligibility in real time, consumed by a responsive Next.js and Tailwind CSS frontend.
 - Stack: Next.js, FastAPI, Python, LightGBM, scikit-learn, Tailwind CSS
-- Repository: https://github.com/kbimsara/Z-ScoreUniFinder
+- Repository: [kbimsara/Z-ScoreUniFinder](https://github.com/kbimsara/Z-ScoreUniFinder)
 
 ### TripGo (2025) — AI · Full-Stack
 - Subtitle: AI travel itinerary planner with geospatial guardrails
 - Description: Full-stack Next.js and TypeScript AI travel itinerary planner generating day-by-day plans with Leaflet road routing and NextAuth authentication. Every LLM recommendation passes GPS verification, bounding-box filtering, and haversine distance checks across Claude AI, OpenRouter, and local Ollama providers.
 - Architecture: Pluggable LLM providers (Claude AI, OpenRouter, and Ollama) feed a deterministic validation layer applying GPS, bounding-box, and haversine guardrails before rendering road routes on Leaflet.
 - Stack: Next.js, TypeScript, Claude AI, OpenRouter, Ollama, MongoDB, Leaflet, NextAuth
-- Repository: https://github.com/kbimsara/tripGo
+- Repository: [kbimsara/tripGo](https://github.com/kbimsara/tripGo)
 
 ### Notable Archive Projects
 
-- **LMS Cloud Infrastructure (AWS) (2024) — DevOps**: Terraform Infrastructure as Code for a scalable library management system on AWS featuring VPC, EC2 auto-scaling, RDS MySQL, ALB, S3, Lambda, CloudWatch monitoring, and GitHub Actions CI/CD. Stack: Terraform, AWS, EC2, RDS, Lambda, GitHub Actions. Repo: https://github.com/kbimsara/lms-infrastructure
-- **GlobalBooks Microservices ESB (2024) — Microservices**: Enterprise Service Bus orchestrating order, payment, and shipping microservices using Node.js, Java Spring Boot, RabbitMQ, MongoDB, Docker, BPEL workflows, and OAuth2/JWT. Repo: https://github.com/kbimsara/MicroServices-CourceWork
-- **MovieHub (2025) — Full-Stack**: TypeScript frontend paired with C# .NET backend services, containerized and orchestrated locally with Docker Compose. Repo: https://github.com/kbimsara/movieHub
-- **QReturn (2025) — Research**: QR-based lost & found platform helping reconnect lost items, pets, and missing persons in Sri Lanka using QR tagging, Google Maps notifications, and privacy-first chat built with React, Node.js, and MongoDB. Repo: https://github.com/kbimsara/Chat-Qreturn
-- **MERN To-Do (Dockerized) (2024) — Web · Docker**: Full-stack MERN task manager with REST API packaged in Docker for consistent local development and deployment. Repo: https://github.com/kbimsara/Docker-Dev
-- **OnCloudOTP (2023) — SaaS**: API-driven service on Google Cloud letting developers manage users and verify email validity via custom cURL endpoints built with PHP and MySQL. Repo: https://github.com/kbimsara/OnCloudOTP-SaaS
-- **Online Chat Application (2024) — Web**: Lightweight PHP and MySQL chat app with contact management and live Ajax updates styled with Bootstrap. Repo: https://github.com/kbimsara/ChatWebApplication-php
+- **[LMS Cloud Infrastructure (AWS)](https://github.com/kbimsara/lms-infrastructure) (2024) — DevOps**: Terraform Infrastructure as Code for a scalable library management system on AWS featuring VPC, EC2 auto-scaling, RDS MySQL, ALB, S3, Lambda, CloudWatch monitoring, and GitHub Actions CI/CD. Stack: Terraform, AWS, EC2, RDS, Lambda, GitHub Actions.
+- **[GlobalBooks Microservices ESB](https://github.com/kbimsara/MicroServices-CourceWork) (2024) — Microservices**: Enterprise Service Bus orchestrating order, payment, and shipping microservices using Node.js, Java Spring Boot, RabbitMQ, MongoDB, Docker, BPEL workflows, and OAuth2/JWT.
+- **[MovieHub](https://github.com/kbimsara/movieHub) (2025) — Full-Stack**: TypeScript frontend paired with C# .NET backend services, containerized and orchestrated locally with Docker Compose.
+- **[QReturn](https://github.com/kbimsara/Chat-Qreturn) (2025) — Research**: QR-based lost & found platform helping reconnect lost items, pets, and missing persons in Sri Lanka using QR tagging, Google Maps notifications, and privacy-first chat built with React, Node.js, and MongoDB.
+- **[MERN To-Do (Dockerized)](https://github.com/kbimsara/Docker-Dev) (2024) — Web · Docker**: Full-stack MERN task manager with REST API packaged in Docker for consistent local development and deployment.
+- **[OnCloudOTP](https://github.com/kbimsara/OnCloudOTP-SaaS) (2023) — SaaS**: API-driven service on Google Cloud letting developers manage users and verify email validity via custom cURL endpoints built with PHP and MySQL.
+- **[Online Chat Application](https://github.com/kbimsara/ChatWebApplication-php) (2024) — Web**: Lightweight PHP and MySQL chat app with contact management and live Ajax updates styled with Bootstrap.
 
 ## Tech Stack
 

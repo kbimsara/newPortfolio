@@ -67,15 +67,14 @@ export default function Skills() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Technology groups">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Technology groups">
             {TABS.map((t) => {
               const active = tab === t.key;
               return (
                 <button
                   key={t.key}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   onClick={() => setTab(t.key)}
                   className={`min-h-11 sm:min-h-9 px-4 sm:px-3 py-2 sm:py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                     active

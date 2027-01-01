@@ -44,7 +44,7 @@ export default function Projects() {
         {/* Filter Pills */}
         <div
           className="flex flex-wrap gap-2"
-          role="tablist"
+          role="group"
           aria-label="Filter projects by category"
         >
           {FILTERS.map((f) => {
@@ -53,8 +53,7 @@ export default function Projects() {
               <button
                 key={f.key}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => setFilter(f.key)}
                 className={`min-h-11 sm:min-h-9 px-4 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                   active
@@ -155,7 +154,7 @@ export default function Projects() {
                     href={p.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`View ${p.title} source code repository on GitHub`}
+                    aria-label={`GitHub Repo for ${p.title}`}
                     className="min-h-11 sm:min-h-0 inline-flex items-center text-ink hover:text-accent underline decoration-rule-strong hover:decoration-accent underline-offset-4 transition-colors"
                   >
                     GitHub Repo ↗
@@ -165,7 +164,7 @@ export default function Projects() {
                       href={p.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Open live ${p.title} web application`}
+                      aria-label={`Live Site for ${p.title}`}
                       className="min-h-11 sm:min-h-0 inline-flex items-center text-accent hover:text-ink underline decoration-accent/50 underline-offset-4 transition-colors"
                     >
                       Live Site ↗
@@ -189,7 +188,7 @@ export default function Projects() {
               href={`${GITHUB_URL}?tab=repositories`}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Browse all GitHub repositories by Kavindu Bimsara"
+              aria-label="Browse all 55 on GitHub"
               className="min-h-11 sm:min-h-0 inline-flex items-center text-xs font-medium text-ink-muted hover:text-accent transition-colors whitespace-nowrap"
             >
               Browse all 55 on GitHub ↗

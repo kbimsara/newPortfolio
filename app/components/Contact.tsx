@@ -114,7 +114,7 @@ export default function Contact() {
               href={RESUME_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Open Kavindu Bimsara Resume CV PDF in a new tab"
+              aria-label="Download CV (Kavindu Bimsara Resume PDF)"
               className="min-h-11 sm:min-h-0 inline-flex items-center text-ink hover:text-accent underline decoration-rule-strong hover:decoration-accent underline-offset-4 transition-colors"
             >
               Download CV ↗

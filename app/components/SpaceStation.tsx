@@ -464,7 +464,7 @@ function ReactiveStation({
 
 function OrbitalEnvironment({ isDark }: { isDark: boolean }) {
   return (
-    <Environment resolution={128} environmentIntensity={isDark ? 0.35 : 0.55}>
+    <Environment resolution={64} environmentIntensity={isDark ? 0.35 : 0.55}>
       <Lightformer
         form="rect"
         intensity={isDark ? 2.2 : 2.8}
@@ -507,6 +507,7 @@ export default function SpaceStation({
   const mouseRef = useRef({ x: 0, y: 0 });
   const isDark = useSyncExternalStore(subscribeTheme, getIsDark, getServerIsDark);
   const [isMobile] = useState(detectMobileViewport);
+  const [isSoftwareRenderer, setIsSoftwareRenderer] = useState(false);
   const [isTabVisible, setIsTabVisible] = useState(true);
   const [contextLost, setContextLost] = useState(false);
 
@@ -579,7 +580,9 @@ export default function SpaceStation({
       {!contextLost && (
         <CanvasErrorBoundary>
           <Canvas
-            frameloop={!isTabVisible ? 'never' : isMobile ? 'demand' : 'always'}
+            frameloop={
+              !isTabVisible ? 'never' : isMobile || isSoftwareRenderer ? 'demand' : 'always'
+            }
             camera={{ position: [0, 1.1, 8.8], fov: 42 }}
             style={{ width: '100%', height: '100%' }}
             dpr={isMobile ? 1 : [1, 1.5]}
@@ -590,6 +593,21 @@ export default function SpaceStation({
             }}
             performance={{ min: 0.5 }}
             onCreated={({ gl }) => {
+              const ctx = gl.getContext();
+              const debugInfo = ctx.getExtension('WEBGL_debug_renderer_info');
+              if (debugInfo) {
+                const renderer = String(
+                  ctx.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || ''
+                ).toLowerCase();
+                if (
+                  renderer.includes('swiftshader') ||
+                  renderer.includes('llvmpipe') ||
+                  renderer.includes('software') ||
+                  renderer.includes('mesa offscreen')
+                ) {
+                  setIsSoftwareRenderer(true);
+                }
+              }
               onReady?.();
               gl.domElement.addEventListener('webglcontextlost', (e) => {
                 e.preventDefault();
@@ -597,8 +615,11 @@ export default function SpaceStation({
               });
             }}
           >
-            {isMobile && (
-              <MobileFrameDriver active={isTabVisible} fps={reducedMotion ? 20 : 30} />
+            {(isMobile || isSoftwareRenderer) && (
+              <MobileFrameDriver
+                active={isTabVisible}
+                fps={isSoftwareRenderer ? 15 : reducedMotion ? 20 : 30}
+              />
             )}
 
             {/* Real orbital lighting: crisp sunlight + faint cool earthshine */}

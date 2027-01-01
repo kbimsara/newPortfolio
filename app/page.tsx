@@ -75,7 +75,7 @@ export default function Home() {
                 <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
                   <a
                     href="#work"
-                    aria-label="Explore Kavindu Bimsara's selected work"
+                    aria-label="Explore work by Kavindu Bimsara"
                     className="group inline-flex items-center justify-center gap-2 min-h-11 px-6 py-2.5 rounded-full bg-ink text-paper hover:bg-accent hover:text-white transition-colors text-sm font-medium"
                   >
                     <span>Explore work</span>
