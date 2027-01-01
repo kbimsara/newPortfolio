@@ -7,7 +7,7 @@ export const SITE_NAME = 'Kavindu Bimsara';
 export const SITE_TITLE = 'Kavindu Bimsara — DevOps Engineer & Software Engineer';
 export const SITE_DESCRIPTION =
   'Kavindu Bimsara is an Associate DevOps & Software Engineer in Sri Lanka specializing in Kubernetes, Terraform on GCP & AWS, CI/CD pipelines, and Next.js apps.';
-export const SITE_LAST_MODIFIED = '2027-01-01';
+export const SITE_LAST_MODIFIED = '2027-01-01T00:00:00Z';
 
 // ── Search Verification ─────────────────────────────────────────────────────
 

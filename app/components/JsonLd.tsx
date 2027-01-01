@@ -90,7 +90,7 @@ function buildSchemaGraph() {
         mainEntity: {
           '@id': personId,
         },
-        dateCreated: '2025-01-01',
+        dateCreated: '2025-01-01T00:00:00Z',
         dateModified: SITE_LAST_MODIFIED,
       },
       {
