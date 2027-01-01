@@ -1,6 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { EMAIL, GITHUB_URL, LINKEDIN_URL, RESUME_URL } from '@/lib/site';
+
+// ── Types ───────────────────────────────────────────────────────────────────
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
@@ -10,7 +13,7 @@ export default function Contact() {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('info.kbimsara@gmail.com');
+      await navigator.clipboard.writeText(EMAIL);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -44,7 +47,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-16 md:py-24">
+    <section id="contact" aria-labelledby="contact-heading" className="py-16 md:py-24">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Direct Info */}
         <div className="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 space-y-6">
@@ -52,12 +55,15 @@ export default function Contact() {
             <p className="font-mono text-xs text-accent tracking-wide uppercase mb-2">
               Contact
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.1] text-ink">
+            <h2
+              id="contact-heading"
+              className="font-serif text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.1] text-ink"
+            >
               Get in touch for DevOps or software engineering roles.
             </h2>
           </div>
 
-          <p className="text-[15px] leading-relaxed text-ink-muted">
+          <p className="text-[16px] sm:text-[15px] leading-relaxed text-ink-muted">
             I&apos;m open to Software Engineer and DevOps roles, cloud infrastructure projects on
             GCP or AWS, and collaborative full-stack builds. Feel free to send a note or reach out
             directly.
@@ -69,15 +75,16 @@ export default function Contact() {
             </span>
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <a
-                href="mailto:info.kbimsara@gmail.com"
-                className="text-sm font-medium text-ink hover:text-accent transition-colors break-all"
+                href={`mailto:${EMAIL}`}
+                className="min-h-11 sm:min-h-0 inline-flex items-center text-sm font-medium text-ink hover:text-accent transition-colors break-all"
               >
-                info.kbimsara@gmail.com
+                {EMAIL}
               </a>
               <button
                 type="button"
                 onClick={copyEmail}
-                className="px-3 py-1 rounded-full border border-rule hover:border-rule-strong text-xs text-ink-muted hover:text-ink transition-colors cursor-pointer"
+                aria-label={copied ? 'Email address copied' : 'Copy email address'}
+                className="min-h-11 sm:min-h-8 px-4 sm:px-3 py-1.5 sm:py-1 rounded-full border border-rule hover:border-rule-strong text-xs text-ink-muted hover:text-ink transition-colors cursor-pointer"
               >
                 {copied ? 'Copied' : 'Copy'}
               </button>
@@ -86,26 +93,29 @@ export default function Contact() {
 
           <div className="flex flex-wrap items-center gap-5 text-sm font-medium pt-1">
             <a
-              href="https://github.com/kbimsara"
+              href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-ink hover:text-accent underline decoration-rule-strong hover:decoration-accent underline-offset-4 transition-colors"
+              aria-label="Visit Kavindu Bimsara on GitHub"
+              className="min-h-11 sm:min-h-0 inline-flex items-center text-ink hover:text-accent underline decoration-rule-strong hover:decoration-accent underline-offset-4 transition-colors"
             >
               GitHub ↗
             </a>
             <a
-              href="https://linkedin.com/in/kavidu-bimsara"
+              href={LINKEDIN_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-ink hover:text-accent underline decoration-rule-strong hover:decoration-accent underline-offset-4 transition-colors"
+              aria-label="Visit Kavindu Bimsara on LinkedIn"
+              className="min-h-11 sm:min-h-0 inline-flex items-center text-ink hover:text-accent underline decoration-rule-strong hover:decoration-accent underline-offset-4 transition-colors"
             >
               LinkedIn ↗
             </a>
             <a
-              href="/Kavindu%20Bimsara%20CV%20-%20DevOps%20%20acc.pdf"
+              href={RESUME_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-ink hover:text-accent underline decoration-rule-strong hover:decoration-accent underline-offset-4 transition-colors"
+              aria-label="Open Kavindu Bimsara Resume CV PDF in a new tab"
+              className="min-h-11 sm:min-h-0 inline-flex items-center text-ink hover:text-accent underline decoration-rule-strong hover:decoration-accent underline-offset-4 transition-colors"
             >
               Download CV ↗
             </a>
@@ -130,7 +140,7 @@ export default function Contact() {
                   type="text"
                   autoComplete="name"
                   placeholder="Your name"
-                  className="w-full bg-paper/55 border border-rule focus:border-accent text-ink text-sm px-3.5 py-2.5 rounded-xl transition-colors placeholder:text-ink-soft outline-none"
+                  className="w-full min-h-11 bg-paper/55 border border-rule focus:border-accent text-ink text-[16px] sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors placeholder:text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/45"
                 />
               </div>
 
@@ -148,7 +158,7 @@ export default function Contact() {
                   type="email"
                   autoComplete="email"
                   placeholder="you@company.com"
-                  className="w-full bg-paper/55 border border-rule focus:border-accent text-ink text-sm px-3.5 py-2.5 rounded-xl transition-colors placeholder:text-ink-soft outline-none"
+                  className="w-full min-h-11 bg-paper/55 border border-rule focus:border-accent text-ink text-[16px] sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors placeholder:text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/45"
                 />
               </div>
             </div>
@@ -163,7 +173,7 @@ export default function Contact() {
               <select
                 id="contact-scope"
                 name="scope"
-                className="w-full bg-paper/80 border border-rule focus:border-accent text-ink text-sm px-3.5 py-2.5 rounded-xl transition-colors outline-none"
+                className="w-full min-h-11 bg-paper/80 border border-rule focus:border-accent text-ink text-[16px] sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/45"
               >
                 <option value="Full-Time Role / Engineering Opportunity">
                   Full-Time Role / Engineering Opportunity
@@ -193,7 +203,7 @@ export default function Contact() {
                 required
                 rows={4}
                 placeholder="Share a bit about the role, project, or just say hello..."
-                className="w-full bg-paper/55 border border-rule focus:border-accent text-ink text-sm px-3.5 py-2.5 rounded-xl transition-colors placeholder:text-ink-soft outline-none resize-none"
+                className="w-full bg-paper/55 border border-rule focus:border-accent text-ink text-[16px] sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors placeholder:text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/45 resize-none"
               />
             </div>
 
@@ -201,7 +211,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="px-6 py-2.5 rounded-full bg-ink text-paper hover:bg-accent hover:text-white disabled:opacity-60 disabled:cursor-not-allowed transition-colors text-sm font-medium cursor-pointer"
+                className="min-h-11 px-6 py-2.5 rounded-full bg-ink text-paper hover:bg-accent hover:text-white disabled:opacity-60 disabled:cursor-not-allowed transition-colors text-sm font-medium cursor-pointer"
               >
                 {status === 'sending' ? 'Sending...' : 'Send message'}
               </button>
@@ -224,10 +234,10 @@ export default function Contact() {
             >
               Couldn&apos;t send right now. Please email me directly at{' '}
               <a
-                href="mailto:info.kbimsara@gmail.com"
+                href={`mailto:${EMAIL}`}
                 className="underline font-medium"
               >
-                info.kbimsara@gmail.com
+                {EMAIL}
               </a>
               .
             </div>

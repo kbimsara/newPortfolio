@@ -14,8 +14,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF, Environment, Lightformer, Center, Stars, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 
-useGLTF.preload('/models/space_station_opt3.glb', '/draco/');
-
 // ── Error Boundary ──────────────────────────────────────────────────────────
 
 class CanvasErrorBoundary extends Component<
@@ -499,8 +497,10 @@ function OrbitalEnvironment({ isDark }: { isDark: boolean }) {
 
 export default function SpaceStation({
   reducedMotion = false,
+  onReady,
 }: {
   reducedMotion?: boolean;
+  onReady?: () => void;
 }) {
   const scrollRef = useRef(0);
   const maxScrollRef = useRef(1);
@@ -590,6 +590,7 @@ export default function SpaceStation({
             }}
             performance={{ min: 0.5 }}
             onCreated={({ gl }) => {
+              onReady?.();
               gl.domElement.addEventListener('webglcontextlost', (e) => {
                 e.preventDefault();
                 setContextLost(true);

@@ -8,10 +8,10 @@
   --paper-subtle: #eae5dc;
   --ink: #181715;
   --ink-muted: #55514b;
-  --ink-soft: #807a70;
+  --ink-soft: #5e5950;
   --rule: #dcd6ca;
   --rule-strong: #c5bdb0;
-  --accent: #b4532a;
+  --accent: #a6461f;
   --accent-soft: #f5e6de;
   --status-ok: #2f6f4e;
   --glass-bg: rgba(252, 251, 248, 0.86);
@@ -26,7 +26,7 @@
   --paper-subtle: #141720;
   --ink: #f1eee8;
   --ink-muted: #b5afa4;
-  --ink-soft: #827c72;
+  --ink-soft: #9a9388;
   --rule: rgba(241, 238, 232, 0.12);
   --rule-strong: rgba(241, 238, 232, 0.24);
   --accent: #e07c52;
@@ -64,6 +64,25 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.lenis) {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Transparent frosted editorial card over the live 3D background */

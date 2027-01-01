@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+// ── Visitor Counter Component ───────────────────────────────────────────────
+
 export default function VisitorCounter() {
   const [count, setCount] = useState<number | null>(null);
   const requestedRef = useRef(false);
@@ -23,7 +25,6 @@ export default function VisitorCounter() {
           cache: 'no-store',
           signal: controller.signal,
         });
-        clearTimeout(timeoutId);
         if (!res.ok) return;
         const data = await res.json();
 
@@ -33,18 +34,24 @@ export default function VisitorCounter() {
         }
       } catch {
         // fail silently so the hero stays clean
+      } finally {
+        clearTimeout(timeoutId);
       }
     };
 
     fetchCount();
   }, []);
 
-  if (count === null) return null;
-
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-xs text-ink-soft">
+    <span
+      aria-live="polite"
+      aria-hidden={count === null}
+      className={`min-w-[84px] min-h-[16px] inline-flex items-center justify-end lg:justify-end gap-2 font-mono text-xs text-ink-soft transition-opacity duration-300 ${
+        count === null ? 'opacity-0' : 'opacity-100'
+      }`}
+    >
       <span className="w-1.5 h-1.5 rounded-full bg-status-ok" aria-hidden="true" />
-      <span>{count.toLocaleString()} visits</span>
+      <span>{count !== null ? `${count.toLocaleString()} visits` : '\u00A0'}</span>
     </span>
   );
 }

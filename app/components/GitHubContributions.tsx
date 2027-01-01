@@ -1,23 +1,17 @@
 'use client';
 
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-
-interface ContributionDay {
-  date: string;
-  count: number;
-  level: 0 | 1 | 2 | 3 | 4;
-}
+import type {
+  ContributionDay,
+  ContributionsPayload,
+} from '@/lib/github-contributions';
 
 interface FormattedDay extends ContributionDay {
   idx: number;
   formattedDate: string;
 }
 
-interface ContributionsData {
-  username: string;
-  total: number;
-  days: ContributionDay[];
-}
+// ── Constants ───────────────────────────────────────────────────────────────
 
 const MONTH_NAMES = [
   'Jan',
@@ -41,6 +35,8 @@ const LEVEL_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
   3: 'bg-[#26a641] border border-[#34b850]/50',
   4: 'bg-[#39d353] border border-[#5be072]/60',
 };
+
+// ── Calendar Helpers ────────────────────────────────────────────────────────
 
 function formatDateLabel(isoDate: string): string {
   const [y, m, d] = isoDate.split('-').map(Number);
@@ -71,7 +67,7 @@ function buildWeeks(days: ContributionDay[]) {
 
   const firstParts = days[0].date.split('-').map(Number);
   const firstDate = new Date(Date.UTC(firstParts[0], firstParts[1] - 1, firstParts[2]));
-  const startDow = firstDate.getUTCDay(); // 0 = Sun ... 6 = Sat
+  const startDow = firstDate.getUTCDay();
 
   const padded: (FormattedDay | null)[] = [
     ...Array.from({ length: startDow }, () => null),
@@ -103,6 +99,8 @@ function buildWeeks(days: ContributionDay[]) {
   return { weeks, months, formattedDays };
 }
 
+// ── Grid Subcomponent ───────────────────────────────────────────────────────
+
 const ContributionGrid = memo(function ContributionGrid({
   weeks,
   months,
@@ -129,7 +127,6 @@ const ContributionGrid = memo(function ContributionGrid({
   return (
     <div className="overflow-x-auto pb-2">
       <div className="min-w-[680px]">
-        {/* Month labels aligned strictly with the week grid columns */}
         <div className="flex items-center gap-2 mb-2 text-[11px] font-mono text-ink-soft">
           <div className="w-7 flex-shrink-0" aria-hidden="true" />
           <div className="flex-1 relative h-4">
@@ -145,9 +142,7 @@ const ContributionGrid = memo(function ContributionGrid({
           </div>
         </div>
 
-        {/* Day labels + Grid */}
         <div className="flex items-stretch gap-2">
-          {/* Weekday labels */}
           <div className="w-7 flex-shrink-0 flex flex-col justify-between py-[2px] text-[10px] font-mono text-ink-soft select-none">
             <span className="h-3 leading-3 opacity-0">Sun</span>
             <span className="h-3 leading-3">Mon</span>
@@ -158,7 +153,6 @@ const ContributionGrid = memo(function ContributionGrid({
             <span className="h-3 leading-3 opacity-0">Sat</span>
           </div>
 
-          {/* 52/53 week columns with delegated pointer/focus handling */}
           <div
             className="flex-1 grid gap-[3px]"
             style={{
@@ -178,7 +172,7 @@ const ContributionGrid = memo(function ContributionGrid({
                       type="button"
                       data-day-idx={day.idx}
                       aria-label={`${day.count} contributions on ${day.formattedDate}`}
-                      className={`aspect-square w-full rounded-[3px] md:transition-transform md:duration-100 md:hover:scale-125 focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer ${LEVEL_CLASSES[day.level]}`}
+                      className={`aspect-square w-full rounded-[3px] md:transition-transform md:duration-100 md:hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer ${LEVEL_CLASSES[day.level]}`}
                     />
                   ) : (
                     <span
@@ -196,19 +190,31 @@ const ContributionGrid = memo(function ContributionGrid({
   );
 });
 
-export default function GitHubContributions() {
-  const [data, setData] = useState<ContributionsData | null>(null);
-  const [loading, setLoading] = useState(true);
+// ── Main Component ──────────────────────────────────────────────────────────
+
+export default function GitHubContributions({
+  initialData = null,
+}: {
+  initialData?: ContributionsPayload | null;
+}) {
+  const hasInitialData =
+    Array.isArray(initialData?.days) && initialData.days.length > 0;
+  const [data, setData] = useState<ContributionsPayload | null>(
+    hasInitialData ? initialData : null
+  );
+  const [loading, setLoading] = useState(!hasInitialData);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   useEffect(() => {
+    if (hasInitialData) return;
+
     let active = true;
 
     const load = async () => {
       try {
         const res = await fetch('/api/github-contributions');
         if (!res.ok) throw new Error('failed');
-        const json = (await res.json()) as ContributionsData;
+        const json = (await res.json()) as ContributionsPayload;
         if (active && Array.isArray(json.days) && json.days.length > 0) {
           setData(json);
         }
@@ -223,7 +229,7 @@ export default function GitHubContributions() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [hasInitialData]);
 
   const { weeks, months, formattedDays } = useMemo(
     () => buildWeeks(data?.days ?? []),
@@ -234,7 +240,11 @@ export default function GitHubContributions() {
   const hovered = hoveredIdx !== null ? formattedDays[hoveredIdx] ?? null : null;
 
   return (
-    <section id="contributions" className="pb-12 md:pb-16">
+    <section
+      id="contributions"
+      aria-labelledby="contributions-heading"
+      className="pb-12 md:pb-16"
+    >
       <div className="glass-card rounded-3xl p-6 sm:p-8">
         {/* Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5">
@@ -242,7 +252,10 @@ export default function GitHubContributions() {
             <p className="font-mono text-[11px] text-accent tracking-wide uppercase mb-1">
               GitHub Activity
             </p>
-            <h2 className="font-serif text-2xl sm:text-3xl text-ink leading-tight">
+            <h2
+              id="contributions-heading"
+              className="font-serif text-2xl sm:text-3xl text-ink leading-tight min-h-[32px] sm:min-h-[36px]"
+            >
               {loading
                 ? 'Loading contributions...'
                 : data
@@ -255,57 +268,60 @@ export default function GitHubContributions() {
             href="https://github.com/kbimsara"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-xs text-ink-muted hover:text-accent transition-colors"
+            aria-label="View Kavindu Bimsara GitHub profile"
+            className="font-mono text-xs text-ink-muted hover:text-accent transition-colors rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
           >
             @kbimsara ↗
           </a>
         </div>
 
-        {/* Heatmap Container */}
-        {loading ? (
-          <div className="h-[132px] rounded-2xl bg-paper/35 border border-rule animate-pulse" />
-        ) : data && weeks.length > 0 ? (
-          <div className="rounded-2xl border border-rule bg-paper/45 p-4 sm:p-5">
-            <ContributionGrid
-              weeks={weeks}
-              months={months}
-              onSelectIdx={setHoveredIdx}
-              onClear={handleClear}
-            />
+        {/* Heatmap Container with reserved height to prevent CLS */}
+        <div className="min-h-[214px] flex flex-col justify-center">
+          {loading ? (
+            <div className="h-[214px] rounded-2xl bg-paper/35 border border-rule animate-pulse" />
+          ) : data && weeks.length > 0 ? (
+            <div className="rounded-2xl border border-rule bg-paper/45 p-4 sm:p-5">
+              <ContributionGrid
+                weeks={weeks}
+                months={months}
+                onSelectIdx={setHoveredIdx}
+                onClear={handleClear}
+              />
 
-            {/* Bottom legend & readout pinned outside horizontal scroll */}
-            <div className="mt-3 pt-3 border-t border-rule/70 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-ink-soft">
-              <span className="min-w-0">
-                {hovered
-                  ? `${hovered.count} ${hovered.count === 1 ? 'contribution' : 'contributions'} on ${hovered.formattedDate}`
-                  : 'Select or hover a day to inspect activity'}
-              </span>
+              <div className="mt-3 pt-3 border-t border-rule/70 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-ink-soft">
+                <span className="min-w-0">
+                  {hovered
+                    ? `${hovered.count} ${hovered.count === 1 ? 'contribution' : 'contributions'} on ${hovered.formattedDate}`
+                    : 'Select or hover a day to inspect activity'}
+                </span>
 
-              <div className="flex items-center gap-1.5 flex-shrink-0">
-                <span>Less</span>
-                {([0, 1, 2, 3, 4] as const).map((lvl) => (
-                  <span
-                    key={lvl}
-                    className={`inline-block w-3 h-3 rounded-[3px] ${LEVEL_CLASSES[lvl]}`}
-                  />
-                ))}
-                <span>More</span>
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <span>Less</span>
+                  {([0, 1, 2, 3, 4] as const).map((lvl) => (
+                    <span
+                      key={lvl}
+                      className={`inline-block w-3 h-3 rounded-[3px] ${LEVEL_CLASSES[lvl]}`}
+                    />
+                  ))}
+                  <span>More</span>
+                </div>
               </div>
             </div>
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-rule bg-paper/35 p-5 flex items-center justify-between gap-4 text-xs text-ink-muted">
-            <span>Live contribution graph is temporarily unavailable.</span>
-            <a
-              href="https://github.com/kbimsara"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-ink hover:text-accent underline underline-offset-4"
-            >
-              View on GitHub ↗
-            </a>
-          </div>
-        )}
+          ) : (
+            <div className="min-h-[214px] rounded-2xl border border-rule bg-paper/35 p-5 flex items-center justify-between gap-4 text-xs text-ink-muted">
+              <span>Live contribution graph is temporarily unavailable.</span>
+              <a
+                href="https://github.com/kbimsara"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="View Kavindu Bimsara GitHub profile"
+                className="text-ink hover:text-accent underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              >
+                View on GitHub ↗
+              </a>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

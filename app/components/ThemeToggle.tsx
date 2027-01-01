@@ -59,7 +59,7 @@ export default function ThemeToggle({ className = '' }: ThemeToggleProps) {
     <button
       type="button"
       onClick={toggleTheme}
-      className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-full border border-rule bg-paper-elevated hover:border-rule-strong text-ink-muted hover:text-ink transition-colors text-xs cursor-pointer select-none ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 min-h-11 min-w-11 sm:min-h-9 sm:min-w-0 px-2.5 py-1.5 rounded-full border border-rule bg-paper-elevated hover:border-rule-strong text-ink-muted hover:text-ink transition-colors text-xs cursor-pointer select-none ${className}`}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >

@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+// ── Security Headers ────────────────────────────────────────────────────────
+
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -11,6 +13,8 @@ const securityHeaders = [
     value: 'max-age=63072000; includeSubDomains; preload',
   },
 ];
+
+// ── Next.js Configuration ───────────────────────────────────────────────────
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -24,12 +28,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Apply security headers to all routes
         source: '/(.*)',
         headers: securityHeaders,
       },
       {
-        // Cache GLB models for 1 year (immutable — rename file to bust cache)
         source: '/models/:path*',
         headers: [
           {
@@ -39,7 +41,6 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Cache Draco decoder WASM/JS for 1 year
         source: '/draco/:path*',
         headers: [
           {
@@ -49,7 +50,6 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Cache images for 1 year
         source: '/:path*.png',
         headers: [
           {
@@ -59,7 +59,33 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Cache SVGs for 1 year
+        source: '/:path*.webp',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/:path*.avif',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/:path*.woff2',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
         source: '/:path*.svg',
         headers: [
           {
@@ -69,12 +95,24 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Cache PDF resume for 1 week
         source: '/:path*.pdf',
         headers: [
           {
             key: 'Cache-Control',
             value: 'public, max-age=604800, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        source: '/llms.txt',
+        headers: [
+          {
+            key: 'Content-Type',
+            value: 'text/plain; charset=utf-8',
+          },
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=3600, stale-while-revalidate=86400',
           },
         ],
       },

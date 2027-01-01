@@ -1,105 +1,98 @@
-import type { Metadata, Viewport } from "next";
-import { Geist, Instrument_Serif, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
-import SmoothScroll from "./components/SmoothScroll";
-import JsonLd from "./components/JsonLd";
+import type { Metadata, Viewport } from 'next';
+import { Geist, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
+import {
+  GSC_VERIFICATION,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from '@/lib/site';
+import './globals.css';
+import SmoothScroll from './components/SmoothScroll';
+
+// ── Typography ──────────────────────────────────────────────────────────────
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
+  display: 'swap',
 });
 
 const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  display: "swap",
+  variable: '--font-instrument-serif',
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  display: "swap",
+  variable: '--font-jetbrains-mono',
+  subsets: ['latin'],
+  display: 'swap',
 });
 
-const rawSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://www.kavindubimsara.dev");
-const siteUrl = rawSiteUrl.replace(/\/+$/, "");
+// ── Viewport & Metadata ─────────────────────────────────────────────────────
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#111110" },
-    { media: "(prefers-color-scheme: light)", color: "#f6f4ef" },
+    { media: '(prefers-color-scheme: dark)', color: '#040508' },
+    { media: '(prefers-color-scheme: light)', color: '#f5f2eb' },
   ],
-  width: "device-width",
+  width: 'device-width',
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  applicationName: "Kavindu Bimsara",
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "Kavindu Bimsara | DevOps & Software Engineer",
-    template: "%s · Kavindu Bimsara",
+    default: SITE_TITLE,
+    template: '%s · Kavindu Bimsara',
   },
-  description:
-    "Kavindu Bimsara is an Associate DevOps & Software Engineer in Sri Lanka specializing in Kubernetes, Terraform (GCP & AWS), CI/CD, and Next.js full-stack apps.",
+  description: SITE_DESCRIPTION,
   keywords: [
-    "Kavindu Bimsara",
-    "DevOps Engineer",
-    "Software Engineer",
-    "Cloud Engineer Sri Lanka",
-    "Associate DevOps Engineer Behaviol",
-    "Kubernetes",
-    "Terraform IaC",
-    "Google Cloud Platform GCP",
-    "Amazon Web Services AWS",
-    "Docker",
-    "CI/CD",
-    "GitHub Actions",
-    "Jenkins",
-    "Next.js",
-    "TypeScript",
-    "FastAPI",
-    "Prometheus",
-    "Grafana",
-    "SLTC Research University",
+    'Kavindu Bimsara',
+    'DevOps Engineer',
+    'Software Engineer',
+    'Cloud Engineer Sri Lanka',
+    'Associate DevOps Engineer Behaviol',
+    'Kubernetes',
+    'Terraform IaC',
+    'Google Cloud Platform GCP',
+    'Amazon Web Services AWS',
+    'Docker',
+    'CI/CD',
+    'GitHub Actions',
+    'Jenkins',
+    'Next.js',
+    'TypeScript',
+    'FastAPI',
+    'Prometheus',
+    'Grafana',
+    'SLTC Research University',
   ],
-  authors: [{ name: "Kavindu Bimsara", url: siteUrl }],
-  creator: "Kavindu Bimsara",
-  publisher: "Kavindu Bimsara",
-  category: "technology",
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: 'technology',
   alternates: {
-    canonical: "/",
+    canonical: SITE_URL,
   },
+  verification: GSC_VERIFICATION ? { google: GSC_VERIFICATION } : undefined,
   openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteUrl,
-    siteName: "Kavindu Bimsara",
-    title: "Kavindu Bimsara | DevOps & Software Engineer",
-    description:
-      "Associate DevOps & Software Engineer in Sri Lanka building Kubernetes & Terraform cloud infrastructure (GCP, AWS), CI/CD pipelines, and Next.js apps.",
-    images: [
-      {
-        url: "/b&w.png",
-        width: 1024,
-        height: 1024,
-        alt: "Kavindu Bimsara, DevOps & Software Engineer",
-        type: "image/png",
-      },
-    ],
+    type: 'website',
+    locale: 'en_US',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
   twitter: {
-    card: "summary_large_image",
-    title: "Kavindu Bimsara | DevOps & Software Engineer",
-    description:
-      "Associate DevOps & Software Engineer in Sri Lanka specializing in Kubernetes, Terraform (GCP & AWS), CI/CD automation, and Next.js full-stack apps.",
-    images: ["/b&w.png"],
-    creator: "@kbimsara",
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    creator: '@kbimsara',
   },
   robots: {
     index: true,
@@ -107,16 +100,18 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
     },
   },
   icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
+    icon: '/favicon.ico',
+    shortcut: '/favicon.ico',
   },
 };
+
+// ── Root Layout ─────────────────────────────────────────────────────────────
 
 export default function RootLayout({
   children,
@@ -126,16 +121,11 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
-        <link rel="dns-prefetch" href="https://github.com" />
-        <link rel="dns-prefetch" href="https://linkedin.com" />
-        <link rel="preconnect" href="https://github.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://linkedin.com" crossOrigin="anonymous" />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.classList.remove('dark');}else{document.documentElement.classList.add('dark');}}catch(e){}})();`,
           }}
         />
-        <JsonLd />
       </head>
       <body
         className={`${geistSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} bg-paper text-ink font-sans antialiased selection:bg-accent/25 selection:text-ink relative min-h-screen`}
